@@ -98,7 +98,7 @@
       <h2 id="suppliers-modal-title" class="font-semibold text-lg flex items-center gap-2"><i class="fa-solid fa-truck text-indigo-500"></i> New Supplier</h2>
       <button type="button" onclick="closeModal('suppliers-modal')" class="text-slate-400 text-xl leading-none">&times;</button>
     </div>
-    <form id="suppliers-form" method="POST" action="{{ route('suppliers.store') }}" class="space-y-4">
+    <form id="suppliers-form" data-batch="Supplier" data-batch-label="name" method="POST" action="{{ route('suppliers.store') }}" class="space-y-4">
       @csrf
       <input type="hidden" name="_method" value="POST">
       <div>

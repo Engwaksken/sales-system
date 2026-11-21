@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Branch;
 use App\Support\ExportsCsv;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CustomersController extends Controller
 {
@@ -80,6 +81,22 @@ class CustomersController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->has('items')) {
+            $validated = $request->validate([
+                'items' => 'required|array|min:1',
+                'items.*.branch_id' => 'nullable|exists:branches,id',
+                'items.*.name' => 'nullable|string|max:255',
+                'items.*.phone' => 'nullable|string|max:100',
+                'items.*.email' => 'nullable|email|max:255',
+                'items.*.address' => 'nullable|string|max:1000',
+            ], [], ['items.*.branch_id' => 'branch', 'items.*.name' => 'name', 'items.*.phone' => 'phone', 'items.*.email' => 'email', 'items.*.address' => 'address']);
+            DB::transaction(function () use ($validated) {
+                foreach ($validated['items'] as $item) {
+                    Customer::create($item);
+                }
+            });
+            return redirect()->route('customers.index')->with('status', count($validated['items']).' customers created successfully.');
+        }
         $validated = $request->validate([
             'branch_id' => 'nullable|exists:branches,id',
             'name' => 'nullable',

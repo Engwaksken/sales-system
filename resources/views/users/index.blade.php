@@ -93,7 +93,7 @@
       <h2 id="users-modal-title" class="font-semibold text-lg flex items-center gap-2"><i class="fa-solid fa-user-gear text-indigo-500"></i> New User</h2>
       <button type="button" onclick="closeModal('users-modal')" class="text-slate-400 text-xl leading-none">&times;</button>
     </div>
-    <form id="users-form" method="POST" action="{{ route('users.store') }}" class="space-y-4" enctype="multipart/form-data">
+    <form id="users-form" data-batch="User" data-batch-label="name" method="POST" action="{{ route('users.store') }}" class="space-y-4" enctype="multipart/form-data">
       @csrf
       <input type="hidden" name="_method" value="POST">
       <div>

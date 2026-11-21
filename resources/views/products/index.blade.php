@@ -113,7 +113,7 @@ $isMoney = false;
       <h2 id="products-modal-title" class="font-semibold text-lg flex items-center gap-2"><i class="fa-solid fa-box text-indigo-500"></i> New Product</h2>
       <button type="button" onclick="closeModal('products-modal')" class="text-slate-400 text-xl leading-none">&times;</button>
     </div>
-    <form id="products-form" method="POST" action="{{ route('products.store') }}" class="space-y-4" enctype="multipart/form-data">
+    <form id="products-form" data-batch="Product" data-batch-label="name" method="POST" action="{{ route('products.store') }}" class="space-y-4" enctype="multipart/form-data">
       @csrf
       <input type="hidden" name="_method" value="POST">
       <div class="flex gap-1 border-b border-slate-200" role="tablist" aria-label="Product form sections">

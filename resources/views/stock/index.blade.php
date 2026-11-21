@@ -164,7 +164,7 @@
       <h2 id="stock-modal-title" class="font-semibold text-lg flex items-center gap-2"><i class="fa-solid fa-warehouse text-indigo-500"></i> New Stock</h2>
       <button type="button" onclick="closeModal('stock-modal')" class="text-slate-400 text-xl leading-none">&times;</button>
     </div>
-    <form id="stock-form" method="POST" action="{{ route('stock.store') }}" class="space-y-4">
+    <form id="stock-form" data-batch="Stock entry" data-batch-label="product_id" method="POST" action="{{ route('stock.store') }}" class="space-y-4">
       @csrf
       <input type="hidden" name="_method" value="POST">
       <div class="mb-4 flex flex-wrap gap-2 border-b border-slate-200" role="tablist" aria-label="Stock form sections">

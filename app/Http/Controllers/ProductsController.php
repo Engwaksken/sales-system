@@ -86,6 +86,36 @@ class ProductsController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->has('items')) {
+            $validated = $request->validate([
+                'items' => 'required|array|min:1',
+                'items.*.name' => 'required|string|max:255',
+                'items.*.sku' => 'nullable|string|max:100',
+                'items.*.barcode' => 'nullable|string|max:100|distinct|unique:products,barcode',
+                'items.*.branch_id' => 'nullable|exists:branches,id',
+                'items.*.branch_ids' => 'nullable|array',
+                // No "distinct" here: it would compare branches across rows, not within one.
+                'items.*.branch_ids.*' => 'integer|exists:branches,id',
+                'items.*.category_id' => 'nullable|exists:categories,id',
+                'items.*.description' => 'nullable|string',
+                'items.*.is_active' => 'boolean',
+            ], [], ['items.*.name' => 'name', 'items.*.sku' => 'SKU', 'items.*.barcode' => 'barcode', 'items.*.branch_id' => 'home branch', 'items.*.category_id' => 'category']);
+            DB::transaction(function () use ($validated) {
+                foreach ($validated['items'] as $item) {
+                    // Same branch rules as the single form: the checklist plus the home branch.
+                    $branchIds = array_map('intval', $item['branch_ids'] ?? []);
+                    unset($item['branch_ids']);
+                    if (empty($item['branch_id']) && $branchIds) {
+                        $item['branch_id'] = $branchIds[0];
+                    }
+                    $product = Product::create($item);
+                    foreach (array_unique(array_filter([...$branchIds, (int) ($item['branch_id'] ?? 0)])) as $branchId) {
+                        $product->product_branches()->firstOrCreate(['branch_id' => $branchId]);
+                    }
+                }
+            });
+            return redirect()->route('products.index')->with('status', count($validated['items']).' products created successfully.');
+        }
         $validated = $request->validate([
             'name' => 'required',
             'sku' => 'nullable',

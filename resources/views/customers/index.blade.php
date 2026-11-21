@@ -98,7 +98,7 @@
       <h2 id="customers-modal-title" class="font-semibold text-lg flex items-center gap-2"><i class="fa-solid fa-users text-indigo-500"></i> New Customer</h2>
       <button type="button" onclick="closeModal('customers-modal')" class="text-slate-400 text-xl leading-none">&times;</button>
     </div>
-    <form id="customers-form" method="POST" action="{{ route('customers.store') }}" class="space-y-4">
+    <form id="customers-form" data-batch="Customer" data-batch-label="name" method="POST" action="{{ route('customers.store') }}" class="space-y-4">
       @csrf
       <input type="hidden" name="_method" value="POST">
       <div>

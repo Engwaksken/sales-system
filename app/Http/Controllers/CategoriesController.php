@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Support\ExportsCsv;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CategoriesController extends Controller
 {
@@ -77,6 +78,20 @@ class CategoriesController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->has('items')) {
+            $validated = $request->validate([
+                'items' => 'required|array|min:1',
+                'items.*.category_name' => 'required|string|max:255',
+                'items.*.description' => 'nullable|string',
+                'items.*.status' => 'required|in:active,inactive',
+            ], [], ['items.*.category_name' => 'category name', 'items.*.status' => 'status']);
+            DB::transaction(function () use ($validated) {
+                foreach ($validated['items'] as $item) {
+                    Category::create($item);
+                }
+            });
+            return redirect()->route('categories.index')->with('status', count($validated['items']).' categories created successfully.');
+        }
         $validated = $request->validate([
             'category_name' => 'required',
             'description' => 'nullable',

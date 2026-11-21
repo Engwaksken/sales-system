@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\User;
 use App\Support\ExportsCsv;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -81,6 +82,28 @@ class UsersController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->has('items')) {
+            $validated = $request->validate([
+                'items' => 'required|array|min:1',
+                'items.*.name' => 'required|string|max:255',
+                'items.*.email' => 'required|email|distinct|unique:users,email',
+                'items.*.password' => 'required|string|min:8',
+                'items.*.role' => ['required', \Illuminate\Validation\Rule::in(array_keys(User::roleOptions()))],
+                'items.*.branch_id' => 'nullable|exists:branches,id',
+            ], [], ['items.*.name' => 'name', 'items.*.email' => 'email', 'items.*.password' => 'password', 'items.*.role' => 'role', 'items.*.branch_id' => 'branch']);
+            // Create everyone first so a failure leaves no half-saved list, then send the emails.
+            $users = DB::transaction(fn () => collect($validated['items'])->map(
+                fn ($item) => User::create(['password' => Hash::make($item['password'])] + $item)
+            ));
+            foreach ($users as $user) {
+                try {
+                    Mail::to($user->email)->send(new WelcomeEmail($user, route('login')));
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            }
+            return redirect()->route('users.index')->with('status', count($validated['items']).' users created successfully.');
+        }
         $validated = $request->validate([
             'name' => 'required|string',
             'email' => 'required|email|unique:users,email',

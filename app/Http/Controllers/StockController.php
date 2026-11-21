@@ -143,6 +143,35 @@ class StockController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->has('items')) {
+            $validated = $request->validate([
+                'items' => 'required|array|min:1',
+                'items.*.supplier_id' => 'nullable|exists:suppliers,id',
+                'items.*.product_id' => 'required|exists:products,id',
+                'items.*.branch_ids' => 'required|array|min:1',
+                // No "distinct" here: it would compare branches across rows, not within one.
+                'items.*.branch_ids.*' => 'integer|exists:branches,id',
+                'items.*.total_stock' => 'required|numeric|min:0',
+                'items.*.quantity' => 'required|numeric|min:0',
+                'items.*.unit_type' => 'nullable|string|max:100',
+                'items.*.cost_price' => 'nullable|numeric|min:0',
+                'items.*.expiry_date' => 'nullable|date',
+                'items.*.selling_price' => 'nullable|numeric|min:0',
+                'items.*.stock_date' => 'nullable|date',
+            ], ['items.*.branch_ids.required' => 'Select at least one branch.'], [
+                'items.*.supplier_id' => 'supplier', 'items.*.product_id' => 'product', 'items.*.total_stock' => 'total stock',
+                'items.*.quantity' => 'quantity', 'items.*.unit_type' => 'unit type', 'items.*.cost_price' => 'cost price',
+                'items.*.expiry_date' => 'expiry date', 'items.*.selling_price' => 'selling price', 'items.*.stock_date' => 'stock date',
+            ]);
+            DB::transaction(function () use ($validated) {
+                foreach ($validated['items'] as $item) {
+                    $branchIds = array_values(array_unique(array_map('intval', $item['branch_ids'])));
+                    unset($item['branch_ids']);
+                    app(StockService::class)->receive($item, $branchIds);
+                }
+            });
+            return redirect()->route('stock.index')->with('status', count($validated['items']).' stock entries saved successfully.');
+        }
         $validated = $request->validate([
             'supplier_id' => 'nullable|exists:suppliers,id',
             'product_id' => 'required|exists:products,id',

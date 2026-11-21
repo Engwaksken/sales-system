@@ -6,6 +6,7 @@ use App\Models\Supplier;
 use App\Models\Branch;
 use App\Support\ExportsCsv;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SuppliersController extends Controller
 {
@@ -81,6 +82,24 @@ class SuppliersController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->has('items')) {
+            $validated = $request->validate([
+                'items' => 'required|array|min:1',
+                'items.*.branch_id' => 'nullable|exists:branches,id',
+                'items.*.name' => 'required|string|max:255',
+                'items.*.contact_name' => 'required|string|max:255',
+                'items.*.email' => 'nullable|email|max:255',
+                'items.*.phone' => 'nullable|string|max:100',
+                'items.*.address' => 'nullable|string|max:1000',
+                'items.*.status' => 'required|in:active,inactive',
+            ], [], ['items.*.branch_id' => 'branch', 'items.*.name' => 'name', 'items.*.contact_name' => 'contact name', 'items.*.email' => 'email', 'items.*.phone' => 'phone', 'items.*.address' => 'address', 'items.*.status' => 'status']);
+            DB::transaction(function () use ($validated) {
+                foreach ($validated['items'] as $item) {
+                    Supplier::create($item);
+                }
+            });
+            return redirect()->route('suppliers.index')->with('status', count($validated['items']).' suppliers created successfully.');
+        }
         $validated = $request->validate([
             'branch_id' => 'nullable|exists:branches,id',
             'name' => 'required',

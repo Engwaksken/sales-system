@@ -94,7 +94,7 @@
       <h2 id="categories-modal-title" class="font-semibold text-lg flex items-center gap-2"><i class="fa-solid fa-tags text-indigo-500"></i> New Category</h2>
       <button type="button" onclick="closeModal('categories-modal')" class="text-slate-400 text-xl leading-none">&times;</button>
     </div>
-    <form id="categories-form" method="POST" action="{{ route('categories.store') }}" class="space-y-4">
+    <form id="categories-form" data-batch="Category" data-batch-label="category_name" method="POST" action="{{ route('categories.store') }}" class="space-y-4">
       @csrf
       <input type="hidden" name="_method" value="POST">
       <div>

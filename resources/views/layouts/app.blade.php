@@ -419,6 +419,7 @@ function setFormMode(form, mode) {
             else if (mode !== 'view') field.disabled = false;
         });
     });
+    if (form.dataset.batch !== undefined) batchReset(form, mode);
 }
 
 // "Select all" checkbox for a list of checkboxes: <input type="checkbox" data-check-all="branch_ids[]">
@@ -482,6 +483,231 @@ function openViewModal(modalId, formId, data) {
 }
 
 // ---------------------------------------------------------------------------
+// Add several records from one "New" modal.
+// A create form opts in with data-batch (and data-batch-label="<field>" to name
+// each row). "Add to list" keeps what was typed and clears the form for the
+// next one; Save then posts everything as items[0][field], items[1][field]...
+// Anything still filled in on the form is added as the last row. Files can't be
+// queued, so photos are added later by editing.
+// ---------------------------------------------------------------------------
+const BATCH_SKIP_TYPES = ['file', 'submit', 'button', 'reset', 'image'];
+
+function batchFields(form) {
+    const pairs = [];
+    for (const el of form.elements) {
+        if (!el.name || el.name === '_token' || el.name === '_method' || el.disabled) continue;
+        if (BATCH_SKIP_TYPES.includes(el.type) || el.closest('[data-batch-panel]')) continue;
+        if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) continue;
+        if (el.tagName === 'SELECT' && el.multiple) {
+            [...el.selectedOptions].forEach(option => pairs.push([el.name, option.value, el.type]));
+            continue;
+        }
+        pairs.push([el.name, el.value, el.type]);
+    }
+    return pairs;
+}
+
+function batchSameValues(a, b) {
+    return JSON.stringify(a.map(([n, v]) => [n, v])) === JSON.stringify(b.map(([n, v]) => [n, v]));
+}
+
+function batchFillForm(form, pairs) {
+    const byName = new Map();
+    pairs.forEach(([name, value]) => { if (!byName.has(name)) byName.set(name, []); byName.get(name).push(value); });
+    const cursor = new Map();
+    for (const el of form.elements) {
+        if (!byName.has(el.name) || el.disabled || BATCH_SKIP_TYPES.includes(el.type)) continue;
+        const values = byName.get(el.name);
+        if (el.type === 'checkbox' || el.type === 'radio') {
+            el.checked = values.includes(el.value);
+        } else if (el.tagName === 'SELECT' && el.multiple) {
+            [...el.options].forEach(option => { option.selected = values.includes(option.value); });
+        } else {
+            const index = cursor.get(el.name) || 0;
+            cursor.set(el.name, index + 1);
+            if (index < values.length) el.value = values[index];
+        }
+        if (el.type !== 'hidden') el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+}
+
+function batchLabel(form, pairs, position) {
+    const name = form.dataset.batchLabel;
+    const pair = name && pairs.find(([n]) => n === name);
+    if (pair && pair[1] !== '') {
+        const el = form.elements[name];
+        if (el?.tagName === 'SELECT') return el.querySelector(`option[value="${CSS.escape(pair[1])}"]`)?.textContent.trim() || pair[1];
+        return pair[1];
+    }
+    return `${form.dataset.batch || 'Item'} ${position}`;
+}
+
+function batchPanel(form) {
+    let panel = form.querySelector('[data-batch-panel]');
+    if (panel) return panel;
+    const noun = (form.dataset.batch || 'item').toLowerCase();
+    panel = document.createElement('div');
+    panel.dataset.batchPanel = '1';
+    panel.className = 'space-y-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3';
+    panel.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs text-slate-500" data-batch-hint></p>
+        <button type="button" data-batch-add class="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-white px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-50"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add to list</button>
+      </div>
+      <ol data-batch-list class="space-y-1 text-sm"></ol>
+      <p data-batch-files hidden class="text-xs text-amber-600">Files and photos are not saved with a list. Add them afterwards by editing each record.</p>`;
+    panel.querySelector('[data-batch-hint]').textContent = `Adding several? Fill in one ${noun}, press Add to list, then fill in the next. Save stores them all at once.`;
+    const submitRow = form.querySelector('button[type="submit"]')?.parentElement;
+    submitRow ? submitRow.before(panel) : form.append(panel);
+    panel.querySelector('[data-batch-add]').addEventListener('click', () => batchAdd(form));
+    form.addEventListener('submit', event => batchSubmit(form, event));
+    return panel;
+}
+
+function batchRender(form) {
+    const panel = batchPanel(form);
+    const queue = form._batch.queue;
+    const list = panel.querySelector('[data-batch-list]');
+    list.replaceChildren();
+    queue.forEach((entry, index) => {
+        const item = document.createElement('li');
+        item.className = 'rounded-md border bg-white px-3 py-2 ' + (entry.errors.length || entry.needsPassword ? 'border-red-300' : 'border-slate-200');
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        const title = document.createElement('span');
+        title.className = 'min-w-0 flex-1 truncate font-medium text-slate-700';
+        title.textContent = `${index + 1}. ${batchLabel(form, entry.pairs, index + 1)}`;
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'text-xs text-indigo-600 hover:text-indigo-800';
+        edit.textContent = 'Edit';
+        edit.setAttribute('aria-label', `Edit ${title.textContent}`);
+        edit.addEventListener('click', () => batchEdit(form, index));
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'text-xs text-red-600 hover:text-red-800';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${title.textContent}`);
+        remove.addEventListener('click', () => { queue.splice(index, 1); batchRender(form); });
+        row.append(title, edit, remove);
+        item.append(row);
+        const problems = [...entry.errors];
+        if (entry.needsPassword) problems.push('Enter the password again: press Edit, type it, then Add to list.');
+        problems.forEach(message => {
+            const note = document.createElement('p');
+            note.className = 'mt-1 text-xs text-red-600';
+            note.textContent = message;
+            item.append(note);
+        });
+        list.append(item);
+    });
+    panel.querySelector('[data-batch-files]').hidden = !queue.length || !form.querySelector('input[type="file"]');
+    // With rows waiting, an empty form must not block Save; a filled one is checked in batchSubmit.
+    form.noValidate = queue.length > 0;
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) {
+        submit.dataset.batchOriginal ??= submit.innerHTML;
+        submit.innerHTML = queue.length
+            ? `<i class="fa-solid fa-check"></i> Save all (${queue.length}${form._batch && !batchSameValues(batchFields(form), form._batch.baseline) ? ' + this one' : ''})`
+            : submit.dataset.batchOriginal;
+    }
+}
+
+function batchReset(form, mode) {
+    form._batch = { queue: [], baseline: batchFields(form) };
+    const panel = batchPanel(form);
+    panel.hidden = mode !== 'create';
+    batchRender(form);
+}
+
+function batchCheck(form) {
+    if (form.checkValidity()) return true;
+    const invalid = form.querySelector(':invalid');
+    if (invalid) revealField(invalid);
+    setTimeout(() => form.reportValidity(), 0);
+    return false;
+}
+
+function batchAdd(form) {
+    const pairs = batchFields(form);
+    if (batchSameValues(pairs, form._batch.baseline)) return; // nothing typed yet
+    if (!batchCheck(form)) return;
+    form._batch.queue.push({ pairs, errors: [], needsPassword: false });
+    clearRestoredErrors(form);
+    form.reset();
+    applyDefaultNow(form);
+    form.querySelectorAll('input[type="checkbox"], select').forEach(el => el.dispatchEvent(new Event('change', { bubbles: true })));
+    form._batch.baseline = batchFields(form);
+    batchRender(form);
+    const first = [...form.elements].find(el => el.name && !el.disabled && !['hidden', ...BATCH_SKIP_TYPES].includes(el.type));
+    if (first) { revealField(first); first.focus(); }
+}
+
+function batchEdit(form, index) {
+    const [entry] = form._batch.queue.splice(index, 1);
+    form.reset();
+    applyDefaultNow(form);
+    batchFillForm(form, entry.pairs);
+    batchRender(form);
+    const first = [...form.elements].find(el => el.name && !el.disabled && !['hidden', ...BATCH_SKIP_TYPES].includes(el.type));
+    if (first) { revealField(first); first.focus(); }
+}
+
+function batchSubmit(form, event) {
+    if (form.dataset.mode !== 'create' || !form._batch?.queue.length) return;
+    const current = batchFields(form);
+    if (!batchSameValues(current, form._batch.baseline)) {
+        if (!batchCheck(form)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+        form._batch.queue.push({ pairs: current, errors: [], needsPassword: false });
+    }
+    // Swap the single-record fields for items[n][field] so only the list is posted.
+    for (const el of form.elements) {
+        if (el.name && el.name !== '_token' && el.name !== '_method' && !el.closest('[data-batch-panel]')) el.disabled = true;
+    }
+    form.querySelectorAll('[data-batch-item]').forEach(el => el.remove());
+    form._batch.queue.forEach((entry, index) => {
+        entry.pairs.forEach(([name, value, type]) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.dataset.batchItem = '1';
+            input.name = name.endsWith('[]') ? `items[${index}][${name.slice(0, -2)}][]` : `items[${index}][${name}]`;
+            input.value = value;
+            if (type === 'password') input.dataset.noRestore = '1'; // never kept in browser storage
+            form.append(input);
+        });
+    });
+}
+
+// After a failed Save, rebuild the list from the posted rows and show each row's errors.
+document.addEventListener('form:restored', event => {
+    const form = event.target;
+    if (form.dataset?.batch === undefined) return;
+    const rows = new Map();
+    event.detail.pairs.forEach(([name, value]) => {
+        const match = name.match(/^items\[(\d+)\]\[([^\]]+)\](\[\])?$/);
+        if (!match) return;
+        const index = Number(match[1]);
+        if (!rows.has(index)) rows.set(index, []);
+        const field = match[2] + (match[3] || '');
+        rows.get(index).push([field, value, form.elements[field]?.type || 'text']);
+    });
+    if (!rows.size) return;
+    const hasPassword = !!form.querySelector('input[type="password"]');
+    form._batch.queue = [...rows.keys()].sort((a, b) => a - b).map(index => ({
+        pairs: rows.get(index),
+        errors: Object.entries(event.detail.errors || {})
+            .filter(([key]) => key.startsWith(`items.${index}.`))
+            .flatMap(([, messages]) => messages),
+        needsPassword: hasPassword,
+    }));
+    batchRender(form);
+});
+document.addEventListener('input', event => {
+    const form = event.target.form;
+    if (form?._batch?.queue.length) batchRender(form);
+});
+
+// ---------------------------------------------------------------------------
 // Keep modal form input across a failed submit.
 // When a modal form is submitted, its values (never passwords or files) are
 // saved to sessionStorage. If the next page load carries errors, the same
@@ -512,7 +738,7 @@ document.addEventListener('submit', event => {
     const pairs = [];
     const files = [];
     for (const el of form.elements) {
-        if (!el.name || el.name === '_token' || el.disabled) continue;
+        if (!el.name || el.name === '_token' || el.disabled || el.dataset.noRestore !== undefined) continue;
         if (el.type === 'file') { if (el.files?.length) files.push(el.name); continue; }
         if (RESTORE_SKIP_TYPES.includes(el.type)) continue;
         if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) continue;
