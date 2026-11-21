@@ -546,15 +546,16 @@ class ReportController extends Controller
         $expenses = $this->expenseQuery($from, $to, $branchId, $supplierId)
             ->when($paymentMethod, fn ($q) => $q->where('payment_method', $paymentMethod));
 
+        // Money is formatted per column, so amounts and counts get their own columns.
         return [
-            'rows' => collect([
-                ['metric' => 'Total Sales', 'value' => (float) $sales->sum('total_amount')],
-                ['metric' => 'Total Expenses', 'value' => (float) $expenses->sum('amount')],
-                ['metric' => 'Customers', 'value' => Customer::query()->when($branchId, fn ($q) => $q->where('branch_id', $branchId))->count()],
-                ['metric' => 'Products', 'value' => Product::query()->when($branchId, fn ($q) => $q->where('branch_id', $branchId))->count()],
-            ]),
-            'headers' => ['Metric', 'Value'],
-            'moneyColumns' => ['value'],
+            'rows' => collect([[
+                'total_sales' => (float) $sales->sum('total_amount'),
+                'total_expenses' => (float) $expenses->sum('amount'),
+                'customers' => Customer::query()->when($branchId, fn ($q) => $q->where('branch_id', $branchId))->count(),
+                'products' => Product::query()->when($branchId, fn ($q) => $q->where('branch_id', $branchId))->count(),
+            ]]),
+            'headers' => ['Total Sales', 'Total Expenses', 'Customers', 'Products'],
+            'moneyColumns' => ['total_sales', 'total_expenses'],
         ];
     }
 
