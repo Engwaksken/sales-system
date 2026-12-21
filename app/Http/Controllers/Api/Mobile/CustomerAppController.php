@@ -222,7 +222,10 @@ class CustomerAppController extends Controller
 
     public function unreadCount(Request $request): JsonResponse
     {
-        return response()->json(['count' => NotificationInbox::unreadSystem($request->user())->count()]);
+        $counts = NotificationInbox::counts($request->user());
+
+        // count: system notifications (older app builds). total: everything the bell lists.
+        return response()->json(['count' => $counts['system'], 'total' => $counts['total'], 'counts' => $counts]);
     }
 
     public function readNotification(

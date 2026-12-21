@@ -118,6 +118,10 @@ Route::prefix('mobile')->group(function (): void {
             Route::post('/{notification}/read', [CustomerAppController::class, 'readNotification']);
         });
 
+        // Staff bell: pending orders and customer chats, as on the website's bell.
+        Route::get('/notifications/inbox', [\App\Http\Controllers\Api\Mobile\NotificationInboxController::class, 'index']);
+        Route::post('/notifications/orders/{order}/read', [\App\Http\Controllers\Api\Mobile\NotificationInboxController::class, 'readOrder'])->whereNumber('order');
+
         Route::prefix('customer')->middleware('customer')->group(function (): void {
             Route::get('/home', [CustomerAppController::class, 'home']);
             Route::get('/products', [CustomerAppController::class, 'products']);
