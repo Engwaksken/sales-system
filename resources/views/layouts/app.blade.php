@@ -165,35 +165,48 @@
                     @php
                         $headerPhoto = \App\Support\UserProfile::photoUrl(auth()->user());
                     @endphp
-                    <a href="{{ route('profile.edit') }}" class="text-white/90 hover:text-white flex items-center gap-2" title="My profile" aria-label="My profile">
-                        @if($headerPhoto)
-                            <img src="{{ $headerPhoto }}" alt="" class="h-7 w-7 rounded-full object-cover">
-                        @else
-                            <i class="fas fa-circle-user text-lg text-white/80"></i>
-                        @endif
-                        <span class="max-w-40 truncate hidden sm:inline">{{ auth()->user()->name }}</span>
-                        <span class="text-xs bg-white/15 text-white px-2 py-0.5 rounded-full hidden lg:inline">
-                            {{ \App\Models\User::roleLabel(auth()->user()->role) }}
-                        </span>
-                    </a>
-
-                    @if((auth()->user()->role ?: 'customer') !== 'customer')
-                        <a href="{{ route('signature.edit') }}" class="text-white/90 hover:text-white" title="My signature" aria-label="My signature">
-                            <i class="fas fa-signature"></i>
-                        </a>
-                    @endif
-
-                    <a href="{{ route('notification-settings.edit') }}" class="text-white/90 hover:text-white" title="Notification settings">
-                        <i class="fas fa-gear"></i>
-                    </a>
-
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="text-white/90 hover:text-white flex items-center gap-1" title="Logout">
-                            <i class="fas fa-right-from-bracket"></i>
-                            <span class="hidden md:inline">Logout</span>
+                    {{-- Account menu: profile, signature, notification settings and logout. --}}
+                    <div class="relative" id="accountMenuRoot">
+                        <button type="button" id="accountMenuButton" aria-haspopup="menu" aria-expanded="false" aria-controls="accountMenu"
+                                class="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-white hover:bg-white/15">
+                            @if($headerPhoto)
+                                <img src="{{ $headerPhoto }}" alt="" class="h-8 w-8 rounded-full object-cover">
+                            @else
+                                <i class="fas fa-circle-user text-2xl text-white/90"></i>
+                            @endif
+                            <span class="max-w-40 truncate hidden sm:inline">{{ auth()->user()->name }}</span>
+                            <span class="text-xs bg-white/15 text-white px-2 py-0.5 rounded-full hidden lg:inline">
+                                {{ \App\Models\User::roleLabel(auth()->user()->role) }}
+                            </span>
+                            <i class="fas fa-chevron-down text-[10px] text-white/80" aria-hidden="true"></i>
+                            <span class="sr-only">Account menu</span>
                         </button>
-                    </form>
+
+                        <div id="accountMenu" role="menu" aria-labelledby="accountMenuButton"
+                             class="absolute right-0 top-12 z-[90] hidden w-60 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-slate-700 shadow-2xl">
+                            <div class="border-b px-4 py-3 sm:hidden">
+                                <div class="truncate font-semibold text-slate-800">{{ auth()->user()->name }}</div>
+                                <div class="text-xs text-slate-500">{{ \App\Models\User::roleLabel(auth()->user()->role) }}</div>
+                            </div>
+                            <a href="{{ route('profile.edit') }}" role="menuitem" aria-label="My profile" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50">
+                                <i class="fas fa-user w-4 text-center text-slate-400" aria-hidden="true"></i> My profile
+                            </a>
+                            @if((auth()->user()->role ?: 'customer') !== 'customer')
+                                <a href="{{ route('signature.edit') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50">
+                                    <i class="fas fa-signature w-4 text-center text-slate-400" aria-hidden="true"></i> My signature
+                                </a>
+                            @endif
+                            <a href="{{ route('notification-settings.edit') }}" role="menuitem" class="flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50">
+                                <i class="fas fa-gear w-4 text-center text-slate-400" aria-hidden="true"></i> Notification settings
+                            </a>
+                            <form method="POST" action="{{ route('logout') }}" class="border-t mt-1 pt-1">
+                                @csrf
+                                <button type="submit" role="menuitem" class="flex w-full items-center gap-3 px-4 py-2.5 text-left text-red-600 hover:bg-red-50">
+                                    <i class="fas fa-right-from-bracket w-4 text-center" aria-hidden="true"></i> Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 @endauth
             </div>
         </header>
@@ -1335,6 +1348,38 @@ document.querySelectorAll('form').forEach(form => {
 
 @include('partials.relationship-name-labels')
 @include('partials.network-status')
+<script>
+// Account dropdown in the top bar (profile, signature, notification settings, logout).
+(function () {
+    const root = document.getElementById('accountMenuRoot');
+    if (!root) return;
+    const button = document.getElementById('accountMenuButton');
+    const menu = document.getElementById('accountMenu');
+
+    function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        button.setAttribute('aria-expanded', String(open));
+    }
+
+    button.addEventListener('click', function () {
+        const opening = menu.classList.contains('hidden');
+        setOpen(opening);
+        if (opening) menu.querySelector('[role="menuitem"]')?.focus();
+    });
+
+    // Capture phase, so it also closes when another control (the bell) stops the click.
+    document.addEventListener('click', function (e) {
+        if (!root.contains(e.target)) setOpen(false);
+    }, true);
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+            setOpen(false);
+            button.focus();
+        }
+    });
+})();
+</script>
 @stack('scripts')
 @include('partials.flash-autohide')
 </body>

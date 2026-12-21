@@ -4,7 +4,7 @@
         <i class="fas fa-bell"></i>
         <span id="topbarNotificationBadge" class="hidden absolute -right-1 -top-1 min-w-[19px] rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white">0</span>
     </button>
-    <div id="topbarNotificationMenu" class="absolute right-0 top-12 z-[90] hidden w-[380px] max-w-[92vw] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div id="topbarNotificationMenu" class="absolute right-0 top-12 z-[90] hidden w-[380px] max-w-[92vw] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl">
         <div class="flex items-center justify-between border-b px-4 py-3">
             <div class="flex min-w-0 items-center gap-2">
                 @if(!empty($siteSettings['system_logo']))
