@@ -139,8 +139,9 @@ label { color: #334155; }
 }
 
 .theme-header {
-    background: var(--theme-surface);
-    border-color: var(--theme-border);
+    background: var(--theme-primary);
+    border-color: rgba(255,255,255,.15);
+    color: #fff;
 }
 
 .theme-main { background: var(--theme-background); }

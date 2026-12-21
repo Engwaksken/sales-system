@@ -44,7 +44,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app-theme.css') }}?v={{ @filemtime(public_path('css/app-theme.css')) }}">
 
     <style>
         :root {
@@ -150,12 +150,12 @@
         <header class="theme-header px-4 md:px-6 py-3 flex items-center justify-between border-b sticky top-0 z-30">
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button"
-                        class="mobile-menu-button w-9 h-9 rounded-lg border border-slate-200 text-slate-600 bg-white"
+                        class="mobile-menu-button w-9 h-9 rounded-lg border border-white/30 text-white bg-white/10 hover:bg-white/20"
                         onclick="openMobileSidebar()"
                         aria-label="Open navigation menu">
                     <i class="fas fa-bars"></i>
                 </button>
-                <div class="font-semibold text-slate-700 truncate">@yield('title', 'Dashboard')</div>
+                <div class="font-semibold text-white truncate">@yield('title', 'Dashboard')</div>
             </div>
 
             <div class="flex items-center gap-3 md:gap-4 text-sm">
@@ -165,31 +165,31 @@
                     @php
                         $headerPhoto = \App\Support\UserProfile::photoUrl(auth()->user());
                     @endphp
-                    <a href="{{ route('profile.edit') }}" class="text-slate-500 hover:text-slate-800 flex items-center gap-2" title="My profile" aria-label="My profile">
+                    <a href="{{ route('profile.edit') }}" class="text-white/90 hover:text-white flex items-center gap-2" title="My profile" aria-label="My profile">
                         @if($headerPhoto)
                             <img src="{{ $headerPhoto }}" alt="" class="h-7 w-7 rounded-full object-cover">
                         @else
-                            <i class="fas fa-circle-user text-lg text-slate-400"></i>
+                            <i class="fas fa-circle-user text-lg text-white/80"></i>
                         @endif
                         <span class="max-w-40 truncate hidden sm:inline">{{ auth()->user()->name }}</span>
-                        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full hidden lg:inline">
+                        <span class="text-xs bg-white/15 text-white px-2 py-0.5 rounded-full hidden lg:inline">
                             {{ \App\Models\User::roleLabel(auth()->user()->role) }}
                         </span>
                     </a>
 
                     @if((auth()->user()->role ?: 'customer') !== 'customer')
-                        <a href="{{ route('signature.edit') }}" class="text-slate-500 hover:text-slate-800" title="My signature" aria-label="My signature">
+                        <a href="{{ route('signature.edit') }}" class="text-white/90 hover:text-white" title="My signature" aria-label="My signature">
                             <i class="fas fa-signature"></i>
                         </a>
                     @endif
 
-                    <a href="{{ route('notification-settings.edit') }}" class="text-slate-500 hover:text-slate-800" title="Notification settings">
+                    <a href="{{ route('notification-settings.edit') }}" class="text-white/90 hover:text-white" title="Notification settings">
                         <i class="fas fa-gear"></i>
                     </a>
 
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button class="text-red-600 hover:text-red-800 flex items-center gap-1" title="Logout">
+                        <button class="text-white/90 hover:text-white flex items-center gap-1" title="Logout">
                             <i class="fas fa-right-from-bracket"></i>
                             <span class="hidden md:inline">Logout</span>
                         </button>

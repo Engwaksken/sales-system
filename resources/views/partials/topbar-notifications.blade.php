@@ -1,6 +1,6 @@
 <div class="relative" id="topbarNotificationRoot" data-inbox-url="{{ route('my-notifications.index') }}" data-read-all-url="{{ route('my-notifications.read-all') }}">
     <button type="button" id="topbarNotificationButton" aria-expanded="false" aria-controls="topbarNotificationMenu"
-            class="relative grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm hover:bg-slate-50">
+            class="relative grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-white/10 text-white hover:bg-white/20">
         <i class="fas fa-bell"></i>
         <span id="topbarNotificationBadge" class="hidden absolute -right-1 -top-1 min-w-[19px] rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[10px] font-black leading-4 text-white">0</span>
     </button>
