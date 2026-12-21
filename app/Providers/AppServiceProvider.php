@@ -33,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Sale::observe(SaleObserver::class);
+        \App\Models\AccountingJournal::observe(\App\Observers\AccountingJournalObserver::class);
         Expense::observe(ExpenseObserver::class);
         Payment::observe(PaymentObserver::class);
         OrderPaymentReceipt::observe(OrderPaymentReceiptObserver::class);

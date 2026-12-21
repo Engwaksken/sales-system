@@ -67,6 +67,7 @@ class SettingsController extends Controller
         return view('settings.index', [
             'settings' => $settings,
             'branch_options' => Branch::query()->orderBy('name')->get(),
+            'accounting_integrations' => $this->accountingIntegrations(),
             'font_options' => [
                 'Lato' => 'Lato',
                 'Inter' => 'Inter',
@@ -80,6 +81,20 @@ class SettingsController extends Controller
                 'Georgia' => 'Georgia',
             ],
         ]);
+    }
+
+    /** Accounting software links, shown only to the super admin (see AccountingIntegrationsController). */
+    private function accountingIntegrations(): ?\Illuminate\Support\Collection
+    {
+        if (auth()->user()?->role !== 'admin') {
+            return null;
+        }
+
+        try {
+            return \App\Models\AccountingIntegration::query()->get()->keyBy('provider');
+        } catch (\Throwable) {
+            return collect();
+        }
     }
 
     public function update(Request $request): RedirectResponse

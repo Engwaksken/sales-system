@@ -177,6 +177,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index')->middleware('permission:manage_settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update')->middleware('permission:manage_settings');
 
+    // Settings > Accounting software (QuickBooks, Zoho Books, Sage, Tally): super admin only.
+    Route::prefix('settings/accounting-software')->name('accounting-integrations.')->middleware('super_admin')
+        ->whereIn('provider', array_keys(\App\Models\AccountingIntegration::PROVIDERS))
+        ->controller(\App\Http\Controllers\AccountingIntegrationsController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/tally/export', 'tallyExport')->name('tally-export');
+            Route::get('/{provider}', 'edit')->name('edit');
+            Route::put('/{provider}', 'update')->name('update');
+            Route::post('/{provider}/connect', 'connect')->name('connect');
+            Route::get('/{provider}/callback', 'callback')->name('callback');
+            Route::post('/{provider}/disconnect', 'disconnect')->name('disconnect');
+            Route::post('/{provider}/test', 'test')->name('test')->middleware('throttle:10,1');
+            Route::post('/{provider}/accounts', 'refreshAccounts')->name('accounts')->middleware('throttle:10,1');
+            Route::put('/{provider}/mapping', 'saveMapping')->name('mapping');
+            Route::post('/{provider}/sync', 'syncNow')->name('sync')->middleware('throttle:10,1');
+            Route::post('/{provider}/retry', 'retry')->name('retry');
+        });
+
     Route::get('/role-permissions', [RolePermissionsController::class, 'index'])->name('role_permissions.index')->middleware('permission:manage_users');
     Route::post('/roles', [RolePermissionsController::class, 'storeRole'])->name('roles.store')->middleware('permission:manage_users');
     Route::put('/role-permissions', [RolePermissionsController::class, 'update'])->name('role_permissions.update')->middleware('permission:manage_users');

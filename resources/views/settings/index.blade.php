@@ -71,6 +71,12 @@
                     <span class="settings-tab-icon"><i class="fas fa-universal-access"></i></span>
                     <span><strong>Accessibility</strong><small>PWD support</small></span>
                 </button>
+                @if($accounting_integrations !== null)
+                    <button type="button" class="settings-tab" data-settings-tab="accounting">
+                        <span class="settings-tab-icon"><i class="fas fa-book"></i></span>
+                        <span><strong>Accounting software</strong><small>QuickBooks, Zoho, Sage, Tally</small></span>
+                    </button>
+                @endif
             </aside>
 
             <section class="settings-content">
@@ -430,6 +436,42 @@
                         </label>
                     </div>
                 </div>
+                {{-- ACCOUNTING SOFTWARE (super admin only) --}}
+                @if($accounting_integrations !== null)
+                    <div class="settings-panel" data-settings-panel="accounting">
+                        <div class="panel-heading">
+                            <span class="panel-icon"><i class="fas fa-book"></i></span>
+                            <div>
+                                <h2>Accounting software</h2>
+                                <p>Send every sale, payment and expense to the accounting team's software automatically, so nothing is entered twice.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-grid">
+                            @foreach(\App\Models\AccountingIntegration::PROVIDERS as $key => $meta)
+                                @php $link = $accounting_integrations[$key] ?? null; @endphp
+                                <a href="{{ route('accounting-integrations.edit', $key) }}" class="toggle-card" style="text-decoration: none; color: inherit;">
+                                    <div class="toggle-icon"><i class="fas {{ $meta['icon'] }}"></i></div>
+                                    <div>
+                                        <strong>{{ $meta['label'] }}</strong>
+                                        <small>
+                                            @if($link?->isConnected())
+                                                {{ $link->is_enabled ? 'On' : 'Paused' }}: {{ $link->company_name ?: $link->host }}
+                                            @else
+                                                Not connected. Set up
+                                            @endif
+                                        </small>
+                                    </div>
+                                    <i class="fas fa-chevron-right" style="opacity: .5"></i>
+                                </a>
+                            @endforeach
+                        </div>
+                        <p style="margin-top: 1rem; font-size: .85em; opacity: .75;">
+                            <i class="fas fa-lock"></i> Only the super admin sees this section.
+                            <a href="{{ route('accounting-integrations.index') }}" style="text-decoration: underline;">Open accounting software settings</a>
+                        </p>
+                    </div>
+                @endif
             </section>
         </div>
 
