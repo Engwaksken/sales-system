@@ -58,6 +58,7 @@
 @include('partials.period-stats', ['periodStats' => $periodStats, 'isMoney' => $isMoney])
 <div class="filter-toolbar">
 <form method="GET" class="filter-toolbar__filters">
+    @include('partials.card-filter-inputs', ['keys' => ['low']])
     <label class="text-slate-500"><i class="fa-solid fa-filter"></i> Product:</label>
     <select name="product_id" onchange="this.form.submit()" class="rounded-md border-slate-300 text-sm max-w-[220px]">
         <option value="">All Products</option>
@@ -80,7 +81,7 @@
         <option value="month" {{ request('period')=='month'?'selected':'' }}>This Month</option>
         <option value="year" {{ request('period')=='year'?'selected':'' }}>This Year</option>
     </select>
-    @if(request('q') || request('product_id') || request('branch_id') || (request('period') && request('period') !== 'all'))
+    @if(request('q') || request('low') || request('product_id') || request('branch_id') || (request('period') && request('period') !== 'all'))
     <a href="{{ route('stock.index') }}" class="filter-clear"><i class="fa-solid fa-xmark"></i> Clear</a>
     @endif
 </form>

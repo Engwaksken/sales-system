@@ -14,6 +14,7 @@
 @include('partials.period-stats', ['periodStats' => $periodStats, 'isMoney' => $isMoney])
 <div class="filter-toolbar">
 <form method="GET" class="filter-toolbar__filters">
+    @include('partials.card-filter-inputs', ['keys' => ['status']])
     <div class="filter-search">
         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-300 text-xs"></i>
         <input type="text" name="q" value="{{ request('q') }}" placeholder="Search orders..."
@@ -29,7 +30,7 @@
         <option value="month" {{ request('period')=='month'?'selected':'' }}>This Month</option>
         <option value="year" {{ request('period')=='year'?'selected':'' }}>This Year</option>
     </select>
-    @if(request('q') || (request('period') && request('period') !== 'all'))
+    @if(request('q') || request('status') || (request('period') && request('period') !== 'all'))
     <a href="{{ route('orders.index') }}" class="filter-clear"><i class="fa-solid fa-xmark"></i> Clear</a>
     @endif
 </form>

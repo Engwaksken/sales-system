@@ -2,13 +2,14 @@
     $showSearch = $showSearch ?? true;
     $searchPlaceholder = $searchPlaceholder ?? 'Search...';
     $clearRoute = $clearRoute ?? url()->current();
-    $isFiltered = request('q') || request('from') || request('to') || request('branch_id') || request('supplier_id')
+    $isFiltered = request('q') || request('active') || request('from') || request('to') || request('branch_id') || request('supplier_id')
         || (request('period') && request('period') !== 'all');
 @endphp
 
 {{-- Pass 'inToolbar' => true when the page wraps this in its own .filter-toolbar (to add an Export menu). --}}
 @unless($inToolbar ?? false)<div class="filter-toolbar">@endunless
     <form method="GET" class="filter-toolbar__filters">
+        @include('partials.card-filter-inputs', ['keys' => ['active']])
         @if($showSearch)
             <div class="filter-search">
                 <i class="fa-solid fa-magnifying-glass"></i>
