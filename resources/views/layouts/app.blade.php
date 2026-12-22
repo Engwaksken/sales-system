@@ -903,9 +903,10 @@ function showRestoredErrors(form, errors, files) {
 // Any table whose rows carry a DELETE form for a module registered in
 // BulkDeleteController gets a checkbox column, a select-all box (shift-click
 // selects a range) and a "Delete selected" bar that posts the ids to
-// /{module}/bulk-delete.
+// /{module}/bulk-delete. Only the super admin (role 'admin') gets it; for
+// everyone else the list is empty, so no checkboxes are added.
 // ---------------------------------------------------------------------------
-const BULK_DELETE_URLS = @json(collect(\App\Http\Controllers\BulkDeleteController::RESOURCES)->keys()->filter(fn ($r) => \Illuminate\Support\Facades\Route::has("{$r}.bulk-destroy"))->map(fn ($r) => route("{$r}.bulk-destroy"))->values());
+const BULK_DELETE_URLS = @json(auth()->user()?->role !== 'admin' ? [] : collect(\App\Http\Controllers\BulkDeleteController::RESOURCES)->keys()->filter(fn ($r) => \Illuminate\Support\Facades\Route::has("{$r}.bulk-destroy"))->map(fn ($r) => route("{$r}.bulk-destroy"))->values());
 
 function initBulkDeleteTables(root = document) {
     const byBase = new Map(BULK_DELETE_URLS.map(url => [new URL(url, location.href).pathname.replace(/\/bulk-delete$/, ''), url]));

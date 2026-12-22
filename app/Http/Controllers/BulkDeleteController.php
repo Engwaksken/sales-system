@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\DB;
  * Deletes several records of one module at once.
  *
  * Each module gets its own POST /{resource}/bulk-delete route (registered in
- * routes/web.php from RESOURCES) guarded by the same permission as its
- * resource routes. Records are deleted one by one with ->delete(), the same
+ * routes/web.php from RESOURCES), limited to the super admin and also
+ * guarded by the same permission as its resource routes. Records are deleted one by one with ->delete(), the same
  * as the single destroy actions, so model events and observers still run.
  */
 class BulkDeleteController extends Controller

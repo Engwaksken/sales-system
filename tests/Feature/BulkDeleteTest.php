@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\BulkDeleteController;
 use App\Models\Product;
+use App\Models\RolePermission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -86,6 +87,28 @@ class BulkDeleteTest extends TestCase
             ->assertForbidden();
 
         $this->assertModelExists($product);
+    }
+
+    public function test_only_the_super_admin_can_bulk_delete(): void
+    {
+        RolePermission::create(['role' => 'manager', 'permission_key' => 'manage_products']);
+        $manager = $this->makeUser('manager');
+        $product = $this->makeProduct();
+
+        // A manager may still open the list and delete single rows...
+        $this->actingAs($manager)->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('const BULK_DELETE_URLS = []', false);
+
+        // ...but not several at once.
+        $this->actingAs($manager)
+            ->post(route('products.bulk-destroy'), ['ids' => [$product->id]])
+            ->assertForbidden();
+        $this->assertModelExists($product);
+
+        $this->actingAs($this->makeUser())->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('products\\/bulk-delete', false);
     }
 
     public function test_users_cannot_bulk_delete_their_own_account(): void

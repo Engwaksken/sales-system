@@ -309,12 +309,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications_app/export/pdf', [NotificationsAppController::class, 'exportPdf'])->name('notifications_app.export.pdf')->middleware('permission:manage_notifications');
     Route::resource('notifications_app', NotificationsAppController::class)->except(['create', 'edit'])->middleware('permission:manage_notifications');
 
-    // Delete several selected table rows at once: POST /{resource}/bulk-delete,
-    // guarded by the same permission as that module's resource routes.
+    // Delete several selected table rows at once: POST /{resource}/bulk-delete.
+    // Super admin only; the module permission is kept as a second guard.
     foreach (BulkDeleteController::RESOURCES as $resource => [, $permission]) {
         Route::post("/{$resource}/bulk-delete", [BulkDeleteController::class, 'destroy'])
             ->defaults('resource', $resource)
             ->name("{$resource}.bulk-destroy")
-            ->middleware("permission:{$permission}");
+            ->middleware(['super_admin', "permission:{$permission}"]);
     }
 });
