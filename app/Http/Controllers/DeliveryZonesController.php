@@ -17,7 +17,8 @@ class DeliveryZonesController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['zone_name', 'description']);
-        $delivery_zones = $query->latest()->paginate($this->perPage($request));
+        $query = $this->applyActiveFilter($query, $request);
+        $delivery_zones = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = DeliveryZone::where('is_active', true)->count();
         $periodStats = $this->periodStats(DeliveryZone::class, 'created_at');
         return view('delivery_zones.index', ['items' => $delivery_zones, 'stat1' => $stat1, 'periodStats' => $periodStats]);

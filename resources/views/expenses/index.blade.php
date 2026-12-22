@@ -9,7 +9,7 @@
 <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
 @include('partials.stat-card', ['icon' => 'fa-file-invoice-dollar', 'color' => 'indigo', 'label' => 'Total Expenses', 'value' => $items->total()])
 @include('partials.stat-card', ['icon' => 'fa-coins', 'color' => 'indigo', 'label' => 'Total Amount', 'value' => $stat1])
-@include('partials.stat-card', ['icon' => 'fa-calendar-days', 'color' => 'amber', 'label' => 'This Month', 'value' => $stat2])
+@include('partials.stat-card', ['icon' => 'fa-calendar-days', 'color' => 'amber', 'label' => 'This Month', 'value' => $stat2, 'href' => request()->fullUrlWithQuery(['period' => request('period') === 'month' ? null : 'month', 'page' => null]), 'active' => request('period') === 'month'])
 </div>
 @php($isMoney = true)
 @include('partials.period-stats', ['periodStats' => $periodStats, 'isMoney' => $isMoney])

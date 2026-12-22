@@ -17,7 +17,8 @@ class SlidesController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['title', 'subtitle', 'badge_text', 'cta_label']);
-        $slides = $query->latest()->paginate($this->perPage($request));
+        $query = $this->applyActiveFilter($query, $request);
+        $slides = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = Slide::where('is_active', true)->count();
         $periodStats = $this->periodStats(Slide::class, 'created_at');
         return view('slides.index', ['items' => $slides, 'stat1' => $stat1, 'periodStats' => $periodStats]);

@@ -17,7 +17,8 @@ class NavPagesController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['label', 'url', 'icon', 'permission_key']);
-        $nav_pages = $query->latest()->paginate($this->perPage($request));
+        $query = $this->applyActiveFilter($query, $request);
+        $nav_pages = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = NavPage::where('is_active', true)->count();
         $periodStats = $this->periodStats(NavPage::class, 'created_at');
         $parent_options = NavPage::orderBy('id')->get();

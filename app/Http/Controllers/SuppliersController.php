@@ -19,7 +19,8 @@ class SuppliersController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['name', 'contact_name', 'email', 'phone']);
-        $suppliers = $query->latest()->paginate($this->perPage($request));
+        $query = $this->applyActiveFilter($query, $request, 'status', 'active');
+        $suppliers = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = Supplier::where('status', 'active')->count();
         $periodStats = $this->periodStats(Supplier::class, 'created_at');
         $branch_options = Branch::orderBy('id')->get();

@@ -8,7 +8,7 @@
 </div>
 <div class="grid grid-cols-2 md:grid-cols-2 gap-4 mb-6">
 @include('partials.stat-card', ['icon' => 'fa-sitemap', 'color' => 'indigo', 'label' => 'Total Chart of Accounts', 'value' => $items->total()])
-@include('partials.stat-card', ['icon' => 'fa-circle-check', 'color' => 'emerald', 'label' => 'Active', 'value' => $stat1])
+@include('partials.stat-card', ['icon' => 'fa-circle-check', 'color' => 'emerald', 'label' => 'Active', 'value' => $stat1, 'href' => request()->fullUrlWithQuery(['active' => request()->boolean('active') ? null : 1, 'page' => null]), 'active' => request()->boolean('active')])
 </div>
 @php($isMoney = false)
 @include('partials.period-stats', ['periodStats' => $periodStats, 'isMoney' => $isMoney])

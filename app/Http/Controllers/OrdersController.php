@@ -27,7 +27,7 @@ class OrdersController extends Controller
             $query->where('status', $request->query('status'));
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['order_id', 'customer_name', 'phone', 'email']);
-        $orders = $query->latest()->paginate($this->perPage($request));
+        $orders = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = 'UGX '.number_format(Order::sum('total_amount'), 0);
         $stat2 = Order::where('status', 'pending')->count();
         $periodStats = $this->periodStats(Order::class, 'created_at', 'total_amount');

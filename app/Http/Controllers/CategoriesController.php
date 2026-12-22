@@ -18,7 +18,8 @@ class CategoriesController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['category_name', 'description']);
-        $categories = $query->latest()->paginate($this->perPage($request));
+        $query = $this->applyActiveFilter($query, $request, 'status', 'active');
+        $categories = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = Category::where('status', 'active')->count();
         $periodStats = $this->periodStats(Category::class, 'created_at');
         return view('categories.index', ['items' => $categories, 'stat1' => $stat1, 'periodStats' => $periodStats]);

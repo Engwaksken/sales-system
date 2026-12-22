@@ -17,7 +17,8 @@ class ChartOfAccountsController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['account_code', 'account_name', 'account_category', 'parent_code']);
-        $chart_of_accounts = $query->latest()->paginate($this->perPage($request));
+        $query = $this->applyActiveFilter($query, $request);
+        $chart_of_accounts = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = ChartOfAccount::where('is_active', true)->count();
         $periodStats = $this->periodStats(ChartOfAccount::class, 'created_at');
         return view('chart_of_accounts.index', ['items' => $chart_of_accounts, 'stat1' => $stat1, 'periodStats' => $periodStats]);

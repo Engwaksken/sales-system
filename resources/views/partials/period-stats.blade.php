@@ -1,8 +1,25 @@
 @if(!empty($periodStats))
+@php
+    $periodCards = [
+        'today' => ['fa-sun', 'amber', 'Today'],
+        'week' => ['fa-calendar-week', 'sky', 'This Week'],
+        'month' => ['fa-calendar-days', 'violet', 'This Month'],
+        'year' => ['fa-calendar', 'rose', 'This Year'],
+    ];
+    $currentPeriod = request('from') || request('to') ? null : request('period');
+@endphp
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-    @include('partials.stat-card', ['icon' => 'fa-sun', 'color' => 'amber', 'label' => 'Today', 'value' => $isMoney ? 'UGX '.number_format($periodStats['today'], 0) : $periodStats['today']])
-    @include('partials.stat-card', ['icon' => 'fa-calendar-week', 'color' => 'sky', 'label' => 'This Week', 'value' => $isMoney ? 'UGX '.number_format($periodStats['week'], 0) : $periodStats['week']])
-    @include('partials.stat-card', ['icon' => 'fa-calendar-days', 'color' => 'violet', 'label' => 'This Month', 'value' => $isMoney ? 'UGX '.number_format($periodStats['month'], 0) : $periodStats['month']])
-    @include('partials.stat-card', ['icon' => 'fa-calendar', 'color' => 'rose', 'label' => 'This Year', 'value' => $isMoney ? 'UGX '.number_format($periodStats['year'], 0) : $periodStats['year']])
+    @foreach($periodCards as $periodKey => [$periodIcon, $periodColor, $periodLabel])
+        @php($periodActive = $currentPeriod === $periodKey)
+        @include('partials.stat-card', [
+            'icon' => $periodIcon,
+            'color' => $periodColor,
+            'label' => $periodLabel,
+            'value' => $isMoney ? 'UGX '.number_format($periodStats[$periodKey], 0) : $periodStats[$periodKey],
+            // Clicking the active period again clears it.
+            'href' => request()->fullUrlWithQuery(['period' => $periodActive ? null : $periodKey, 'from' => null, 'to' => null, 'page' => null]),
+            'active' => $periodActive,
+        ])
+    @endforeach
 </div>
 @endif

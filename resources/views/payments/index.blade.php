@@ -7,7 +7,7 @@
 </div>
 <div class="grid grid-cols-2 md:grid-cols-2 gap-4 mb-6">
 @include('partials.stat-card', ['icon' => 'fa-money-bill-wave', 'color' => 'indigo', 'label' => 'Total Payments', 'value' => $items->total()])
-@include('partials.stat-card', ['icon' => 'fa-coins', 'color' => 'indigo', 'label' => 'Total Amount', 'value' => $stat1])
+@include('partials.stat-card', ['icon' => 'fa-coins', 'color' => 'indigo', 'label' => 'Total Amount', 'value' => $stat1, 'href' => request()->fullUrlWithQuery(['page' => null])])
 </div>
 @php($isMoney = true)
 @include('partials.period-stats', ['periodStats' => $periodStats, 'isMoney' => $isMoney])

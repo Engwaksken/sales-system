@@ -48,17 +48,20 @@
         'icon' => 'fa-hand-holding-dollar',
         'color' => 'sky',
         'label' => 'Total Collected',
-        'value' => 'UGX '.number_format($collected, 0)
+        'value' => 'UGX '.number_format($collected, 0),
+        'href' => route('payments.index'),
+        'title' => 'Show payments received',
     ])
 
-    <a href="{{ route('sales.index', ['payment_status' => 'outstanding']) }}" title="Show sales with a balance due" class="block">
-        @include('partials.stat-card', [
-            'icon' => 'fa-hand-holding-dollar',
-            'color' => 'amber',
-            'label' => 'Outstanding Credit',
-            'value' => 'UGX '.number_format($receivables, 0)
-        ])
-    </a>
+    @include('partials.stat-card', [
+        'icon' => 'fa-hand-holding-dollar',
+        'color' => 'amber',
+        'label' => 'Outstanding Credit',
+        'value' => 'UGX '.number_format($receivables, 0),
+        'href' => request()->fullUrlWithQuery(['payment_status' => request('payment_status') === 'outstanding' ? null : 'outstanding', 'page' => null]),
+        'active' => request('payment_status') === 'outstanding',
+        'title' => 'Show sales with a balance due',
+    ])
 </div>
 
 @include('partials.period-stats', ['periodStats' => $periodStats, 'isMoney' => true])

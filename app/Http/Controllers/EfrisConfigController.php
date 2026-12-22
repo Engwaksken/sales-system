@@ -18,7 +18,8 @@ class EfrisConfigController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['tin', 'taxpayer_name', 'taxpayer_address', 'taxpayer_email']);
-        $efris_config = $query->latest()->paginate($this->perPage($request));
+        $query = $this->applyActiveFilter($query, $request);
+        $efris_config = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = EfrisConfig::where('is_active', true)->count();
         $periodStats = $this->periodStats(EfrisConfig::class, 'created_at');
         $branch_options = Branch::orderBy('id')->get();

@@ -17,7 +17,8 @@ class PaymentGatewaysController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['gateway_name', 'gateway_code', 'display_name', 'description']);
-        $payment_gateways = $query->latest()->paginate($this->perPage($request));
+        $query = $this->applyActiveFilter($query, $request);
+        $payment_gateways = $query->latest()->paginate($this->perPage($request))->withQueryString();
         $stat1 = PaymentGateway::where('is_active', true)->count();
         $periodStats = $this->periodStats(PaymentGateway::class, 'created_at');
         return view('payment_gateways.index', ['items' => $payment_gateways, 'stat1' => $stat1, 'periodStats' => $periodStats]);

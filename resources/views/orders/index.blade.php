@@ -8,7 +8,7 @@
 <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
 @include('partials.stat-card', ['icon' => 'fa-cart-shopping', 'color' => 'indigo', 'label' => 'Total Orders', 'value' => $items->total()])
 @include('partials.stat-card', ['icon' => 'fa-coins', 'color' => 'indigo', 'label' => 'Total Total Amount', 'value' => $stat1])
-@include('partials.stat-card', ['icon' => 'fa-hourglass-half', 'color' => 'amber', 'label' => 'Pending', 'value' => $stat2])
+@include('partials.stat-card', ['icon' => 'fa-hourglass-half', 'color' => 'amber', 'label' => 'Pending', 'value' => $stat2, 'href' => request()->fullUrlWithQuery(['status' => request('status') === 'pending' ? null : 'pending', 'page' => null]), 'active' => request('status') === 'pending'])
 </div>
 @php($isMoney = true)
 @include('partials.period-stats', ['periodStats' => $periodStats, 'isMoney' => $isMoney])

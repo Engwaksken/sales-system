@@ -20,7 +20,8 @@ class ProductsController extends Controller
             $query = $this->applyPeriod($query, $request->period, 'created_at');
         }
         $query = $this->applySearch($query, (string) $request->query('q', ''), ['name', 'sku', 'description']);
-        $products = $query->latest()->paginate(20);
+        $query = $this->applyActiveFilter($query, $request);
+        $products = $query->latest()->paginate(20)->withQueryString();
         $stat1 = Product::where('is_active', true)->count();
         $periodStats = $this->periodStats(Product::class, 'created_at');
         $branch_options = Branch::orderBy('name')->get();

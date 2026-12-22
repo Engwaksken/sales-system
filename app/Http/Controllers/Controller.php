@@ -76,6 +76,23 @@ abstract class Controller
     }
 
     /**
+     * Limit a listing to active records when ?active=1 is set, as the
+     * "Active" statistics card links it.
+     */
+    protected function applyActiveFilter(
+        Builder $query,
+        Request $request,
+        string $column = 'is_active',
+        mixed $activeValue = true
+    ): Builder {
+        if ($request->boolean('active')) {
+            $query->where($column, $activeValue);
+        }
+
+        return $query;
+    }
+
+    /**
      * Today / This Week / This Month / This Year statistics.
      *
      * @return array{today:mixed,week:mixed,month:mixed,year:mixed}

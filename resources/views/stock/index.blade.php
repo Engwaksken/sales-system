@@ -12,9 +12,9 @@
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
 @include('partials.stat-card', ['icon' => 'fa-warehouse', 'color' => 'indigo', 'label' => 'Stock Records', 'value' => $items->total()])
-@include('partials.stat-card', ['icon' => 'fa-cubes', 'color' => 'emerald', 'label' => 'Units In Stock', 'value' => number_format((float) $totals->quantity, 0).' of '.number_format((float) $totals->total_stock, 0)])
-@include('partials.stat-card', ['icon' => 'fa-triangle-exclamation', 'color' => 'amber', 'label' => 'Low Stock (≤ 5)', 'value' => $stat1])
-@include('partials.stat-card', ['icon' => 'fa-coins', 'color' => 'indigo', 'label' => 'Total Stock Value', 'value' => $stat2])
+@include('partials.stat-card', ['icon' => 'fa-cubes', 'color' => 'emerald', 'label' => 'Units In Stock', 'value' => number_format((float) $totals->quantity, 0).' of '.number_format((float) $totals->total_stock, 0), 'href' => request()->fullUrlWithQuery(['page' => null])])
+@include('partials.stat-card', ['icon' => 'fa-triangle-exclamation', 'color' => 'amber', 'label' => 'Low Stock (≤ 5)', 'value' => $stat1, 'href' => request()->fullUrlWithQuery(['low' => request()->boolean('low') ? null : 1, 'page' => null]), 'active' => request()->boolean('low')])
+@include('partials.stat-card', ['icon' => 'fa-coins', 'color' => 'indigo', 'label' => 'Total Stock Value', 'value' => $stat2, 'href' => request()->fullUrlWithQuery(['page' => null])])
 </div>
 <section class="mb-6 rounded-lg bg-white shadow" aria-labelledby="barcode-lookup-heading" data-barcode-lookup data-endpoint="{{ route('stock.lookup-barcode') }}">
     <h2 id="barcode-lookup-heading" class="text-sm font-semibold text-slate-700">
