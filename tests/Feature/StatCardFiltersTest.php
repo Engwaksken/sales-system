@@ -48,4 +48,16 @@ class StatCardFiltersTest extends TestCase
             ->assertOk()
             ->assertSee('<input type="hidden" name="status" value="pending">', false);
     }
+
+    public function test_sales_search_form_keeps_a_dashboard_date_range(): void
+    {
+        $today = now()->toDateString();
+
+        $this->get(route('sales.index', ['from' => $today, 'to' => $today]))
+            ->assertOk()
+            ->assertSee('<input type="hidden" name="from" value="'.$today.'" data-date-range>', false)
+            ->assertSee('<input type="hidden" name="to" value="'.$today.'" data-date-range>', false)
+            ->assertSee(now()->format('j M Y'))
+            ->assertSee('Remove date range');
+    }
 }

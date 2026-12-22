@@ -94,13 +94,33 @@
         <button type="submit" class="filter-btn" title="Search" aria-label="Search"><i class="fas fa-magnifying-glass"></i></button>
         <span class="filter-toolbar__divider" aria-hidden="true"></span>
 
-        <select name="period" aria-label="Period" class="rounded-lg border-slate-300" onchange="this.form.submit()">
+        {{-- A date range from a dashboard card (?from=&to=) is kept while searching;
+             choosing a period replaces it. --}}
+        @if(request('from') || request('to'))
+            @foreach(['from', 'to'] as $rangeKey)
+                @if(request($rangeKey))
+                    <input type="hidden" name="{{ $rangeKey }}" value="{{ request($rangeKey) }}" data-date-range>
+                @endif
+            @endforeach
+        @endif
+        <select name="period" aria-label="Period" class="rounded-lg border-slate-300" onchange="this.form.querySelectorAll('[data-date-range]').forEach(i => i.remove()); this.form.submit()">
             <option value="all" @selected(request('period', 'all') === 'all')>All Time</option>
             <option value="today" @selected(request('period') === 'today')>Today</option>
             <option value="week" @selected(request('period') === 'week')>This Week</option>
             <option value="month" @selected(request('period') === 'month')>This Month</option>
             <option value="year" @selected(request('period') === 'year')>This Year</option>
         </select>
+        @if(request('from') || request('to'))
+            @php
+                $rangeFrom = request('from') ? rescue(fn () => \Illuminate\Support\Carbon::parse(request('from'))->format('j M Y'), request('from'), false) : null;
+                $rangeTo = request('to') ? rescue(fn () => \Illuminate\Support\Carbon::parse(request('to'))->format('j M Y'), request('to'), false) : null;
+            @endphp
+            <span class="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                <i class="fas fa-calendar-day"></i>
+                {{ $rangeFrom && $rangeTo ? ($rangeFrom === $rangeTo ? $rangeFrom : $rangeFrom.' – '.$rangeTo) : ($rangeFrom ? 'From '.$rangeFrom : 'Until '.$rangeTo) }}
+                <a href="{{ request()->fullUrlWithQuery(['from' => null, 'to' => null, 'page' => null]) }}" title="Remove date range" aria-label="Remove date range" class="text-indigo-500 hover:text-indigo-800"><i class="fas fa-xmark"></i></a>
+            </span>
+        @endif
 
         <select name="payment_status" aria-label="Payment status" class="rounded-lg border-slate-300" onchange="this.form.submit()">
             <option value="">All Statuses</option>
@@ -131,7 +151,7 @@
             @endforeach
         </select>
 
-        @if(request('q') || request('period', 'all') !== 'all' || request('payment_status') || request('customer_id') || request('product_id') || request('payment_method'))
+        @if(request('q') || request('from') || request('to') || request('period', 'all') !== 'all' || request('payment_status') || request('customer_id') || request('product_id') || request('payment_method'))
             <a href="{{ route('sales.index') }}" class="filter-clear"><i class="fas fa-xmark"></i> Clear</a>
         @endif
     </form>
