@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Supplier;
 use App\Models\Branch;
 use App\Models\Category;
 use App\Support\ExportsCsv;
@@ -26,7 +27,20 @@ class ProductsController extends Controller
         $periodStats = $this->periodStats(Product::class, 'created_at');
         $branch_options = Branch::orderBy('name')->get();
         $category_options = Category::orderBy('category_name')->get();
-        return view('products.index', ['items' => $products, 'branch_options' => $branch_options, 'category_options' => $category_options, 'stat1' => $stat1, 'periodStats' => $periodStats]);
+        return view('products.index', [
+            'items' => $products,
+            'branch_options' => $branch_options,
+            'category_options' => $category_options,
+            'stat1' => $stat1,
+            'periodStats' => $periodStats,
+            // Branch / supplier / filtered / all cards (partials.branch-supplier-stat-cards).
+            'branchStat' => $branch_options->count(),
+            'supplierStat' => Supplier::count(),
+            'filteredStat' => $products->total(),
+            'totalStat' => Product::count(),
+            'filteredStatLabel' => 'Filtered Products',
+            'totalStatLabel' => 'All Products',
+        ]);
     }
 
     public function exportCsv(Request $request)
