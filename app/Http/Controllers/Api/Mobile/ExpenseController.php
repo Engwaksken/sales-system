@@ -33,6 +33,15 @@ class ExpenseController extends Controller
             });
         }
 
+        // Expense-date range, e.g. from the dashboard's "Month Expenses" card.
+        // A malformed date is ignored, as on the sales and payments lists.
+        foreach (['from' => '>=', 'to' => '<='] as $key => $operator) {
+            $date = (string) $request->query($key, '');
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+                $query->whereDate('expense_date', $operator, $date);
+            }
+        }
+
         $items = $query->latest()->paginate(20);
 
         return response()->json([

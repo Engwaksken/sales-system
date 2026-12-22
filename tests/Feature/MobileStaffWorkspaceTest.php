@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Expense;
 use App\Models\Branch;
 use App\Models\ChatConversation;
 use App\Models\Customer;
@@ -233,6 +234,22 @@ class MobileStaffWorkspaceTest extends TestCase
             ->assertJsonPath('data.logs.0.action', 'status_changed');
 
         $this->patchJson("/api/mobile/staff/orders/{$order->id}/status", ['status' => 'teleported'])->assertUnprocessable();
+    }
+
+    public function test_month_expenses_card_opens_expenses_for_this_month(): void
+    {
+        $this->staff('manager', ['manage_expenses']);
+        $thisMonth = Expense::create(['title' => 'Rent', 'amount' => 500000, 'expense_date' => now()->startOfMonth()->toDateString(), 'category' => 'Rent', 'branch_id' => $this->main->id]);
+        Expense::create(['title' => 'Old rent', 'amount' => 400000, 'expense_date' => now()->subMonthsNoOverflow(2)->toDateString(), 'category' => 'Rent', 'branch_id' => $this->main->id]);
+
+        $card = collect($this->getJson('/api/mobile/dashboard')->json('stats'))->firstWhere('key', 'month_expenses');
+        $this->assertSame(['from' => now()->startOfMonth()->toDateString(), 'to' => now()->toDateString()], $card['filter']);
+
+        $this->getJson('/api/mobile/expenses?'.http_build_query($card['filter']))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $thisMonth->id);
+        $this->getJson('/api/mobile/expenses?'.http_build_query($card['filter'] + ['q' => 'nothing-matches']))
+            ->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson('/api/mobile/expenses?from=not-a-date')->assertOk()->assertJsonCount(2, 'data');
     }
 
     public function test_catalog_crud_follows_website_rules(): void

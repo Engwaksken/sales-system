@@ -44,7 +44,7 @@ class DashboardController extends Controller
             $stats[] = $this->stat('gross_profit', 'Gross Profit', $this->grossProfit($monthStart, $today, $branchId), 'savings', 'money', 'report', ['type' => 'profit']);
         }
         if ($can('manage_expenses')) {
-            $stats[] = $this->stat('month_expenses', 'Month Expenses', $this->sum('expenses', 'amount', 'expense_date', $monthStart, $today, $branchId), 'receipt_long', 'money', 'expenses');
+            $stats[] = $this->stat('month_expenses', 'Month Expenses', $this->sum('expenses', 'amount', 'expense_date', $monthStart, $today, $branchId), 'receipt_long', 'money', 'expenses', ['from' => $monthStart, 'to' => $today]);
         }
         if ($can('manage_orders')) {
             $stats[] = $this->stat('pending_orders', 'Pending Orders', $this->scoped('orders', $branchId)?->where('status', 'pending')->count() ?? 0, 'shopping_cart', 'number', 'orders', ['status' => 'pending']);
