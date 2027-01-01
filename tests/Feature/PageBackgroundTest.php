@@ -69,8 +69,13 @@ class PageBackgroundTest extends TestCase
         $this->get(route('products.index'))->assertOk()
             ->assertSee('url("'.asset($path).'") center / 600px auto repeat;', false);
 
+        $this->getJson('/api/mobile/branding')->assertOk()->assertJsonPath('background', [
+            'color' => null, 'image_url' => asset($path), 'size' => 'custom', 'width' => 600, 'height' => null, 'repeat' => true,
+        ]);
+
         // Back to a color: no image on pages, but it is kept for later.
-        $this->submit(['theme_background_type' => 'color'])->assertSessionHasNoErrors();
+        $this->submit(['theme_background_type' => 'color', 'theme_background' => '#ffeedd'])->assertSessionHasNoErrors();
+        $this->getJson('/api/mobile/branding')->assertJsonPath('background.color', '#ffeedd')->assertJsonPath('background.image_url', null);
         $this->get(route('products.index'))->assertDontSee('html::before', false);
         $this->submit(['theme_background_type' => 'image', 'theme_background_size' => 'cover'])->assertSessionHasNoErrors();
         $this->get(route('products.index'))->assertSee('center / cover no-repeat;', false);

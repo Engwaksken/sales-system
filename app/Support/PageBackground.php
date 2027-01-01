@@ -36,4 +36,23 @@ class PageBackground
             'repeat' => ($settings['theme_background_repeat'] ?? '0') == '1' ? 'repeat' : 'no-repeat',
         ];
     }
+
+    /** The same settings for the mobile app, which draws the background itself. */
+    public static function forMobile(array $settings): array
+    {
+        $css = self::css($settings);
+        $color = (string) ($settings['theme_background'] ?? '');
+        $custom = $css && ($settings['theme_background_size'] ?? '') === 'custom';
+        $pixels = fn (string $key): ?int => $custom && (int) ($settings[$key] ?? 0) > 0 ? (int) $settings[$key] : null;
+
+        return [
+            // Null while the color is the website's default, so the app keeps its own page color.
+            'color' => preg_match('/^#[0-9a-f]{6}$/i', $color) && strtolower($color) !== '#f8fafc' ? $color : null,
+            'image_url' => $css['image'] ?? null,
+            'size' => $css ? ($settings['theme_background_size'] ?? 'cover') : null,
+            'width' => $pixels('theme_background_width'),
+            'height' => $pixels('theme_background_height'),
+            'repeat' => ($css['repeat'] ?? '') === 'repeat',
+        ];
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Mobile;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\PageBackground;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -31,7 +32,8 @@ class BrandingController extends Controller
         $updated = null;
         try {
             $updated = Setting::query()
-                ->whereIn('setting_key', ['site_name', 'system_logo', 'system_favicon', 'theme_primary'])
+                ->where(fn ($q) => $q->whereIn('setting_key', ['site_name', 'system_logo', 'system_favicon', 'theme_primary'])
+                    ->orWhere('setting_key', 'like', 'theme_background%'))
                 ->max('updated_at');
         } catch (Throwable) {
             // Version is only a cache hint for the app.
@@ -43,6 +45,7 @@ class BrandingController extends Controller
             'favicon_url' => $this->url($settings['system_favicon'] ?? null),
             'theme_primary' => preg_match('/^#[0-9a-fA-F]{6}$/', (string) ($settings['theme_primary'] ?? ''))
                 ? $settings['theme_primary'] : '#0f766e',
+            'background' => PageBackground::forMobile($settings),
             'currency' => trim((string) ($settings['currency'] ?? '')) ?: 'UGX',
             'version' => $updated ? (string) $updated : null,
         ])->header('Cache-Control', 'public, max-age=300');
