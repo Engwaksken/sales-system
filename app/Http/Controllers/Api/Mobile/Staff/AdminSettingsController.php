@@ -33,7 +33,7 @@ class AdminSettingsController extends StaffController
         $this->authorizePermission($request, 'manage_settings');
         // The app sends every field; keep the stored value for anything it leaves out.
         $request->merge(array_merge(
-            array_diff_key(array_merge(SettingsController::DEFAULTS, Setting::query()->pluck('setting_value', 'setting_key')->toArray()), $request->all(), array_flip(['system_logo', 'system_favicon'])),
+            array_diff_key(array_merge(SettingsController::DEFAULTS, Setting::query()->pluck('setting_value', 'setting_key')->toArray()), $request->all(), array_flip(['system_logo', 'system_favicon', 'theme_background_image'])),
         ));
         $settings->save($request);
 
@@ -77,7 +77,7 @@ class AdminSettingsController extends StaffController
     {
         $values = array_merge(SettingsController::DEFAULTS, Setting::query()->pluck('setting_value', 'setting_key')->toArray());
         $values = array_intersect_key($values, SettingsController::DEFAULTS);
-        foreach (['system_logo', 'system_favicon'] as $image) {
+        foreach (['system_logo', 'system_favicon', 'theme_background_image'] as $image) {
             $values[$image.'_url'] = filled($values[$image]) ? asset(ltrim($values[$image], '/')) : null;
         }
 

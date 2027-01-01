@@ -232,7 +232,7 @@
                                 'theme_accent' => ['Accent', 'Important indicators and callouts', '#f59e0b'],
                                 'theme_sidebar' => ['Sidebar', 'Navigation background', '#0f172a'],
                                 'theme_sidebar_text' => ['Sidebar Text', 'Navigation text and icons', '#e2e8f0'],
-                                'theme_background' => ['Page Background', 'Main application background', '#f8fafc'],
+                                'theme_background' => ['Page Background', 'Also shows around or behind a background image', '#f8fafc'],
                                 'theme_surface' => ['Surface', 'Cards, forms and header background', '#ffffff'],
                             ];
                         @endphp
@@ -258,6 +258,80 @@
                                 </div>
                             </div>
                         @endforeach
+                    </div>
+
+                    @php
+                        $backgroundUrl = !empty($settings['theme_background_image']) ? asset($settings['theme_background_image']) : null;
+                        $backgroundType = old('theme_background_type', $settings['theme_background_type']);
+                        $backgroundSize = old('theme_background_size', $settings['theme_background_size']);
+                    @endphp
+                    <div class="section-divider">
+                        <div>
+                            <h3>Page Background</h3>
+                            <p>Use the Page Background color above, or show an image behind every page.</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-grid" id="pageBackground">
+                        <div class="field-group">
+                            <label for="theme_background_type">Background type</label>
+                            <select id="theme_background_type" name="theme_background_type">
+                                <option value="color" @selected($backgroundType === 'color')>Color</option>
+                                <option value="image" @selected($backgroundType === 'image')>Image</option>
+                            </select>
+                        </div>
+
+                        <div class="field-group" data-background-image-field>
+                            <label for="theme_background_size">Image size</label>
+                            <select id="theme_background_size" name="theme_background_size">
+                                @foreach(\App\Support\PageBackground::SIZES as $value => $label)
+                                    <option value="{{ $value }}" @selected($backgroundSize === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="field-group" data-background-custom-field>
+                            <label for="theme_background_width">Width (pixels) <span>*</span></label>
+                            <input id="theme_background_width" name="theme_background_width" type="number" min="20" max="5000"
+                                   value="{{ old('theme_background_width', $settings['theme_background_width']) }}">
+                        </div>
+
+                        <div class="field-group" data-background-custom-field>
+                            <label for="theme_background_height">Height (pixels)</label>
+                            <input id="theme_background_height" name="theme_background_height" type="number" min="20" max="5000"
+                                   value="{{ old('theme_background_height', $settings['theme_background_height']) }}">
+                            <small>Leave empty to keep the image's proportions.</small>
+                        </div>
+
+                        <div class="upload-card col-span-2" data-background-image-field>
+                            <div class="upload-preview" id="backgroundPreview">
+                                @if($backgroundUrl)
+                                    <img src="{{ $backgroundUrl }}" alt="Background image">
+                                @else
+                                    <i class="fas fa-panorama"></i>
+                                @endif
+                            </div>
+                            <div class="upload-card-body">
+                                <h3>Background Image</h3>
+                                <p>Best size: 1920 x 1080 pixels (landscape). PNG, JPG or WebP, up to 2 MB. Light, plain images keep page titles readable.</p>
+                                <label class="file-picker">
+                                    <i class="fas fa-cloud-arrow-up"></i>
+                                    <span>Choose Image</span>
+                                    <input type="file" id="theme_background_image" name="theme_background_image" accept=".png,.jpg,.jpeg,.webp"
+                                           data-preview-target="backgroundPreview">
+                                </label>
+                                <small id="backgroundImageInfo" role="status" style="display:block;margin-top:8px"></small>
+                            </div>
+                        </div>
+
+                        <div class="field-group col-span-2" data-background-repeat-field>
+                            <input type="hidden" name="theme_background_repeat" value="0">
+                            <label class="flex items-center gap-2" for="theme_background_repeat">
+                                <input id="theme_background_repeat" type="checkbox" name="theme_background_repeat" value="1"
+                                       @checked(old('theme_background_repeat', $settings['theme_background_repeat']) == '1')>
+                                Repeat the image to fill the page
+                            </label>
+                        </div>
                     </div>
 
                     <div class="theme-preview" id="themePreview">
@@ -510,6 +584,7 @@ document.addEventListener('DOMContentLoaded', function () {
         input.addEventListener('change', function () {
             const file = this.files && this.files[0];
             if (!file || !file.type.startsWith('image/')) return;
+            if (this.id === 'theme_background_image' && file.size > 2 * 1024 * 1024) return;
 
             const target = document.getElementById(this.dataset.previewTarget);
             const reader = new FileReader();
@@ -570,7 +645,70 @@ document.addEventListener('DOMContentLoaded', function () {
         preview.style.setProperty('--preview-sidebar-text', color('theme_sidebar_text', '#e2e8f0'));
         preview.style.setProperty('--preview-background', color('theme_background', '#f8fafc'));
         preview.style.setProperty('--preview-surface', color('theme_surface', '#ffffff'));
+        updateBackgroundPreview();
     }
+
+    // Page background: color or image, with the image's size.
+    const MAX_BACKGROUND_BYTES = 2 * 1024 * 1024;
+    const bgType = document.getElementById('theme_background_type');
+    const bgSize = document.getElementById('theme_background_size');
+    const bgWidth = document.getElementById('theme_background_width');
+    const bgHeight = document.getElementById('theme_background_height');
+    const bgRepeat = document.getElementById('theme_background_repeat');
+    const bgFile = document.getElementById('theme_background_image');
+    const bgInfo = document.getElementById('backgroundImageInfo');
+    const bgImage = new Image();
+    bgImage.addEventListener('load', () => {
+        bgInfo.textContent = `This image is ${bgImage.naturalWidth} x ${bgImage.naturalHeight} pixels.`;
+        updateBackgroundPreview();
+    });
+
+    function updateBackgroundPreview() {
+        const isImage = bgType.value === 'image';
+        const isCustom = isImage && bgSize.value === 'custom';
+        const toggle = (name, show) => document.querySelectorAll(`[data-background-${name}-field]`)
+            .forEach(el => { el.style.display = show ? '' : 'none'; });
+        toggle('image', isImage);
+        toggle('custom', isCustom);
+        toggle('repeat', isImage && ['contain', 'original', 'custom'].includes(bgSize.value));
+        bgWidth.required = isCustom;
+        // A hidden field must not block saving.
+        bgWidth.disabled = bgHeight.disabled = !isCustom;
+
+        const main = document.querySelector('#themePreview .preview-main');
+        if (!isImage || !bgImage.naturalWidth) {
+            main.style.backgroundImage = '';
+            return;
+        }
+        // Pixel sizes are scaled down to match the small preview.
+        const scale = main.clientWidth / window.innerWidth;
+        const px = value => Number(value) > 0 ? `${Number(value) * scale}px` : 'auto';
+        main.style.backgroundImage = `url("${bgImage.src}")`;
+        main.style.backgroundPosition = 'center';
+        main.style.backgroundRepeat = bgRepeat.checked ? 'repeat' : 'no-repeat';
+        main.style.backgroundSize = {
+            contain: 'contain',
+            stretch: '100% 100%',
+            original: px(bgImage.naturalWidth),
+            custom: `${px(bgWidth.value)} ${px(bgHeight.value)}`,
+        }[bgSize.value] || 'cover';
+    }
+
+    [bgType, bgSize, bgRepeat].forEach(el => el.addEventListener('change', updateBackgroundPreview));
+    [bgWidth, bgHeight].forEach(el => el.addEventListener('input', updateBackgroundPreview));
+    window.addEventListener('resize', updateBackgroundPreview);
+    bgFile.addEventListener('change', () => {
+        const file = bgFile.files[0];
+        if (!file) return;
+        if (file.size > MAX_BACKGROUND_BYTES) {
+            bgFile.value = '';
+            bgInfo.textContent = 'That image is larger than 2 MB. Choose a smaller one; the current image is unchanged.';
+            return;
+        }
+        bgImage.src = URL.createObjectURL(file);
+    });
+    const savedBackground = @json($backgroundUrl);
+    if (savedBackground) bgImage.src = savedBackground;
 
     const fontFamily = document.getElementById('font_family');
     const fontSize = document.getElementById('font_size');

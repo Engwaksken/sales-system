@@ -10,6 +10,7 @@
     $sidebar = $siteSettings['theme_sidebar'] ?? '#0f172a';
     $sidebarText = $siteSettings['theme_sidebar_text'] ?? '#e2e8f0';
     $background = $siteSettings['theme_background'] ?? '#f8fafc';
+    $backgroundImage = \App\Support\PageBackground::css($siteSettings);
     $surface = $siteSettings['theme_surface'] ?? '#ffffff';
     $fontFamily = $siteSettings['font_family'] ?? 'Lato';
     $fontSize = (int) ($siteSettings['font_size'] ?? 14);
@@ -59,6 +60,19 @@
             --theme-font: "{{ $fontFamily }}", Arial, sans-serif;
             --theme-font-size: {{ max(12, min(20, $fontSize)) }}px;
         }
+        @if($backgroundImage)
+        /* A fixed layer rather than background-attachment, which iOS does not size correctly. */
+        @media screen {
+            html::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: -1;
+                background: url("{{ $backgroundImage['image'] }}") center / {{ $backgroundImage['size'] }} {{ $backgroundImage['repeat'] }};
+            }
+            .theme-main { background: transparent; }
+        }
+        @endif
         .stat-card { transition: transform .15s ease, box-shadow .15s ease; }
         .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px rgba(0,0,0,.15); }
         .theme-nav-details > summary { cursor: pointer; list-style: none; }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Setting;
+use App\Support\PageBackground;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -30,6 +31,12 @@ class SettingsController extends Controller
         'theme_sidebar' => '#0f172a',
         'theme_sidebar_text' => '#e2e8f0',
         'theme_background' => '#f8fafc',
+        'theme_background_type' => 'color',
+        'theme_background_image' => '',
+        'theme_background_size' => 'cover',
+        'theme_background_width' => '',
+        'theme_background_height' => '',
+        'theme_background_repeat' => '0',
         'theme_surface' => '#ffffff',
 
         // Typography
@@ -124,6 +131,12 @@ class SettingsController extends Controller
             'theme_sidebar' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'theme_sidebar_text' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'theme_background' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'theme_background_type' => ['sometimes', 'required', Rule::in(['color', 'image'])],
+            'theme_background_image' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'theme_background_size' => ['sometimes', 'required', Rule::in(array_keys(PageBackground::SIZES))],
+            'theme_background_width' => ['nullable', 'required_if:theme_background_size,custom', 'integer', 'min:20', 'max:5000'],
+            'theme_background_height' => ['nullable', 'integer', 'min:20', 'max:5000'],
+            'theme_background_repeat' => ['sometimes', 'boolean'],
             'theme_surface' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
 
             'font_family' => [
@@ -154,15 +167,25 @@ class SettingsController extends Controller
     /** Validates and stores the settings (website form and mobile app). */
     public function save(Request $request): array
     {
-        $validated = Validator::make($request->all(), self::rules(), [
-            'theme_primary.regex' => 'Primary theme color must be a valid HEX color, for example #0f766e.',
-            'theme_secondary.regex' => 'Secondary theme color must be a valid HEX color.',
-            'theme_accent.regex' => 'Accent theme color must be a valid HEX color.',
-        ])->validate();
-
         $stored = Setting::query()
             ->pluck('setting_value', 'setting_key')
             ->toArray();
+
+        $validated = Validator::make($request->all(), self::rules(), [
+            'theme_background_image.max' => 'The background image must be 2 MB or smaller.',
+            'theme_background_image.uploaded' => 'The background image could not be uploaded. Use an image of 2 MB or smaller.',
+            'theme_background_width.required_if' => 'Enter a width for the custom background size.',
+            'theme_primary.regex' => 'Primary theme color must be a valid HEX color, for example #0f766e.',
+            'theme_secondary.regex' => 'Secondary theme color must be a valid HEX color.',
+            'theme_accent.regex' => 'Accent theme color must be a valid HEX color.',
+        ])->after(function ($validator) use ($request, $stored): void {
+            if ($request->input('theme_background_type') === 'image'
+                && ! $request->hasFile('theme_background_image')
+                && blank($stored['theme_background_image'] ?? null)
+                && ! $validator->errors()->has('theme_background_image')) {
+                $validator->errors()->add('theme_background_image', 'Choose a background image, or use a color instead.');
+            }
+        })->validate();
 
         if ($request->hasFile('system_logo')) {
             $validated['system_logo'] = $this->storeBrandAsset(
@@ -182,6 +205,17 @@ class SettingsController extends Controller
             );
         } else {
             unset($validated['system_favicon']);
+        }
+
+        // Kept when switching back to a color, so the image can be used again later.
+        if ($request->hasFile('theme_background_image')) {
+            $validated['theme_background_image'] = $this->storeBrandAsset(
+                $request->file('theme_background_image'),
+                $stored['theme_background_image'] ?? null,
+                'background'
+            );
+        } else {
+            unset($validated['theme_background_image']);
         }
 
         $validated['enable_guest_checkout'] = $request->boolean('enable_guest_checkout') ? '1' : '0';
