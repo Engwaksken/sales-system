@@ -73,13 +73,15 @@
 <thead class="bg-slate-50"><tr><th class='px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase'>Category Name</th><th class='px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase'>Status</th><th class='px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase'>Createdby</th><th class='px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase'>Updatedby</th><th class='px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase'>Created At</th><th class='px-4 py-2 text-left text-xs font-semibold text-slate-500 uppercase'>Updated At</th><th class="px-4 py-2"></th></tr></thead>
 <tbody class="divide-y divide-slate-100">
 @forelse($items as $row)
-<tr><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->category_name }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->status }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->createdBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->updatedBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->created_at?->format('d M Y H:i') ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->updated_at?->format('d M Y H:i') ?? '-' }}</td><td class="px-4 py-2 text-right text-sm space-x-3 whitespace-nowrap">
-<button type="button" title="View" onclick='openViewModal("categories-modal", "categories-form", @json($row))' class="text-slate-500 hover:text-slate-700"><i class="fa-solid fa-eye"></i></button>
-<button type="button" title="Edit" onclick='openEditModal("categories-modal", "categories-form", "{{ route('categories.update', $row->id) }}", @json($row))' class="text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-pen"></i></button>
-<form method="POST" action="{{ route('categories.destroy', $row->id) }}" class="inline" data-confirm="Delete this record?">
+<tr><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->category_name }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->status }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->createdBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->updatedBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->created_at?->format('d M Y H:i') ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->updated_at?->format('d M Y H:i') ?? '-' }}</td><td class="px-4 py-2 text-right text-sm whitespace-nowrap">
+<x-row-actions>
+<button type="button" onclick='openViewModal("categories-modal", "categories-form", @json($row))' class="text-slate-500 hover:text-slate-700"><i class="fa-solid fa-eye"></i> View</button>
+<button type="button" onclick='openEditModal("categories-modal", "categories-form", "{{ route('categories.update', $row->id) }}", @json($row))' class="text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-pen"></i> Edit</button>
+<form method="POST" action="{{ route('categories.destroy', $row->id) }}" data-confirm="Delete this record?">
 @csrf @method('DELETE')
-<button title="Delete" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
+<button class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i> Delete</button>
 </form>
+</x-row-actions>
 </td></tr>
 @empty
 <tr><td colspan="7" class="px-4 py-6 text-center text-sm text-slate-400">No records yet.</td></tr>

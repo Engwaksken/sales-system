@@ -43,11 +43,15 @@
                         </div>
                     </div>
                 </div>
+                <div>
+                <x-row-actions>
                 <form method="POST" action="{{ route('passkeys.destroy', $passkey->id) }}" onsubmit="return confirm('Remove this passkey? It will no longer sign in to your account.')">
                     @csrf
                     @method('DELETE')
-                    <button class="text-sm font-semibold text-red-600 hover:text-red-800"><i class="fas fa-trash-can mr-1"></i>Remove</button>
+                    <button class="text-red-600"><i class="fas fa-trash-can"></i> Remove</button>
                 </form>
+                </x-row-actions>
+                </div>
             </div>
         @empty
             <p class="px-5 py-4 text-sm text-slate-500">No passkeys yet. Add one above to sign in with your fingerprint or face next time.</p>

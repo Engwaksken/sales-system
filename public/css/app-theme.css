@@ -828,3 +828,46 @@ html.a11y-spacing body { letter-spacing: .04em; word-spacing: .08em; line-height
 /* Custom date range fields only show when they're in use. */
 .filter-toolbar__filters [data-range-fields] { display: contents; }
 .filter-toolbar__filters [data-range-fields][hidden] { display: none !important; }
+
+/* Three-dot row menu (x-row-actions) */
+.row-actions__trigger {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    color: #64748b;
+    cursor: pointer;
+}
+.row-actions__trigger:hover { background: #f1f5f9; color: #0f172a; }
+.row-actions__trigger:focus-visible { outline: 2px solid var(--theme-primary); outline-offset: 1px; }
+.row-actions__menu {
+    min-width: 11rem;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    padding: 4px;
+    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, .25);
+    text-align: left;
+}
+.row-actions__menu:popover-open { position: fixed; inset: auto; margin: 0; }
+.row-actions__menu form { margin: 0; }
+.row-actions__menu a,
+.row-actions__menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: .875rem;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+}
+.row-actions__menu a:hover,
+.row-actions__menu button:hover { background: #f1f5f9; }
+.row-actions__menu a:focus-visible,
+.row-actions__menu button:focus-visible { outline: 2px solid var(--theme-primary); outline-offset: -2px; }
+.row-actions__menu i { width: 1.1em; text-align: center; }

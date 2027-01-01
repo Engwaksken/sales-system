@@ -41,9 +41,11 @@
                     <form id="{{ $f }}" method="POST" action="{{ route('unit_types.update', $unit) }}" class="inline">@csrf @method('PUT')
                         <button class="rounded border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">Save</button>
                     </form>
-                    <form method="POST" action="{{ route('unit_types.destroy', $unit) }}" class="inline">@csrf @method('DELETE')
-                        <button class="rounded px-2 py-1 text-xs text-rose-600 hover:bg-rose-50" title="Delete {{ $unit->name }}" aria-label="Delete {{ $unit->name }}"><i class="fas fa-trash"></i></button>
-                    </form>
+                    <x-row-actions>
+                        <form method="POST" action="{{ route('unit_types.destroy', $unit) }}">@csrf @method('DELETE')
+                            <button class="text-red-600" aria-label="Delete {{ $unit->name }}"><i class="fas fa-trash"></i> Delete</button>
+                        </form>
+                    </x-row-actions>
                 </td>
             </tr>
         @empty

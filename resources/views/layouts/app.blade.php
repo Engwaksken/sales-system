@@ -1381,6 +1381,39 @@ document.querySelectorAll('form').forEach(form => {
     });
 })();
 </script>
+<script>
+// Three-dot row menus (x-row-actions). The browser opens and dismisses the popover;
+// this places it beside its button, above it when there is little room below.
+(function () {
+    const MENU = '.row-actions__menu';
+
+    document.addEventListener('beforetoggle', event => {
+        const menu = event.target;
+        if (event.newState !== 'open' || !menu.matches?.(MENU)) return;
+        const box = document.querySelector(`[popovertarget="${menu.id}"]`).getBoundingClientRect();
+        const width = document.documentElement.clientWidth;
+        const height = window.innerHeight;
+        const below = height - box.bottom;
+        const openUp = below < 240 && box.top > below;
+        menu.style.right = `${Math.max(8, width - box.right)}px`;
+        menu.style.top = openUp ? 'auto' : `${box.bottom + 4}px`;
+        menu.style.bottom = openUp ? `${height - box.top + 4}px` : 'auto';
+        menu.style.maxHeight = `${Math.max(openUp ? box.top : below, 120) - 12}px`;
+    }, true);
+
+    const closeMenus = () => document.querySelectorAll(`${MENU}:popover-open`).forEach(menu => menu.hidePopover());
+
+    // Choosing an action closes the menu.
+    document.addEventListener('click', event => {
+        if (event.target.closest(`${MENU} a, ${MENU} button`)) closeMenus();
+    });
+    // The menu is fixed on screen, so it must not stay behind when its row moves.
+    document.addEventListener('scroll', event => {
+        if (!event.target.matches?.(MENU)) closeMenus();
+    }, true);
+    window.addEventListener('resize', closeMenus);
+})();
+</script>
 @stack('scripts')
 @include('partials.flash-autohide')
 </body>

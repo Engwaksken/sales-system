@@ -91,13 +91,15 @@ $isMoney = false;
             <i class="fa-solid fa-image"></i>
         </div>
     @endif
-</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->category?->category_name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->branch?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->is_active ? 'Yes' : 'No' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->createdBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->updatedBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->created_at?->format('d M Y H:i') ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->updated_at?->format('d M Y H:i') ?? '-' }}</td><td class="px-4 py-2 text-right text-sm space-x-3 whitespace-nowrap">
-<button type="button" title="View" onclick='openViewModal("products-modal", "products-form", @json($row->toArray() + ['branch_ids' => $row->product_branches->pluck('branch_id'), 'image_preview_url' => $row->image_preview_url]))' class="text-slate-500 hover:text-slate-700"><i class="fa-solid fa-eye"></i></button>
-<button type="button" title="Edit" onclick='openEditModal("products-modal", "products-form", "{{ route('products.update', $row->id) }}", @json($row->toArray() + ['branch_ids' => $row->product_branches->pluck('branch_id'), 'image_preview_url' => $row->image_preview_url]))' class="text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-pen"></i></button>
-<form method="POST" action="{{ route('products.destroy', $row->id) }}" class="inline" data-confirm="Delete this record?">
+</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->category?->category_name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->branch?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->is_active ? 'Yes' : 'No' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->createdBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->updatedBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->created_at?->format('d M Y H:i') ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->updated_at?->format('d M Y H:i') ?? '-' }}</td><td class="px-4 py-2 text-right text-sm whitespace-nowrap">
+<x-row-actions>
+<button type="button" onclick='openViewModal("products-modal", "products-form", @json($row->toArray() + ['branch_ids' => $row->product_branches->pluck('branch_id'), 'image_preview_url' => $row->image_preview_url]))' class="text-slate-500 hover:text-slate-700"><i class="fa-solid fa-eye"></i> View</button>
+<button type="button" onclick='openEditModal("products-modal", "products-form", "{{ route('products.update', $row->id) }}", @json($row->toArray() + ['branch_ids' => $row->product_branches->pluck('branch_id'), 'image_preview_url' => $row->image_preview_url]))' class="text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-pen"></i> Edit</button>
+<form method="POST" action="{{ route('products.destroy', $row->id) }}" data-confirm="Delete this record?">
 @csrf @method('DELETE')
-<button title="Delete" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
+<button class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i> Delete</button>
 </form>
+</x-row-actions>
 </td></tr>
 @empty
 <tr><td colspan="11" class="px-4 py-6 text-center text-sm text-slate-400">No records yet.</td></tr>

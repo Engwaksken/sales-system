@@ -106,11 +106,9 @@
                         </td>
 
                         <td class="px-4 py-3 text-right">
-                            <a href="{{ route('chat.show', $conversation->id) }}"
-                               class="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
-                                <i class="fas fa-comments"></i>
-                                Open
-                            </a>
+                            <x-row-actions>
+                                <a href="{{ route('chat.show', $conversation->id) }}" class="text-indigo-700"><i class="fas fa-comments"></i> Open</a>
+                            </x-row-actions>
                         </td>
                     </tr>
                 @empty

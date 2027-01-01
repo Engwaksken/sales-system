@@ -277,11 +277,11 @@
                             </td>
 
                             <td class="px-4 py-3 text-right whitespace-nowrap">
-                                <div class="inline-flex items-center justify-end gap-2">
+                                <x-row-actions>
                                     @if(in_array($row->payment_status, ['pending', 'partial'], true) && (float) $row->balance_amount > 0)
                                         <button type="button"
                                                 title="Record another payment and generate a new receipt"
-                                                class="quick-pay-button inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-700"
+                                                class="quick-pay-button text-emerald-700"
                                                 data-sale-id="{{ $row->id }}"
                                                 data-invoice="{{ $row->invoice_no }}"
                                                 data-customer="{{ $row->customer?->name ?: ($row->orders->first()?->customer_name ?: 'Customer') }}"
@@ -293,8 +293,7 @@
                                     @endif
 
                                     <button type="button"
-                                            title="View sale"
-                                            class="sale-view-button inline-grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                                            class="sale-view-button text-slate-600"
                                             data-id="{{ $row->id }}"
                                             data-invoice="{{ $row->invoice_no }}"
                                             data-customer="{{ $row->customer?->name ?: ($row->orders->first()?->customer_name ?: 'Walk-in Customer') }}"
@@ -311,34 +310,30 @@
                                             data-payments="{{ $row->payments->where('status', 'successful')->sortBy('id')->values()->map(fn ($p) => ['receipt' => $p->receipt_no, 'method' => $p->method, 'amount' => (float) $p->amount, 'date' => $p->created_at?->format('d M Y H:i'), 'url' => route('payments.receipt-preview', $p->id)])->toJson() }}"
                                             data-date="{{ $row->sale_date?->format('d M Y') ?: '-' }}"
                                             data-products="{{ $row->sale_items->map(fn($item) => ($item->product?->name ?: 'Product').' x '.$item->quantity)->join(', ') ?: '-' }}">
-                                        <i class="fas fa-eye"></i>
+                                        <i class="fas fa-eye"></i> View
                                     </button>
 
                                     <a href="{{ route('sales.invoice-preview', $row->id) }}"
-                                       title="Preview Invoice Before Download"
-                                       class="inline-grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-indigo-600 hover:bg-indigo-50">
-                                        <i class="fas fa-file-invoice"></i>
+                                       class="text-indigo-600">
+                                        <i class="fas fa-file-invoice"></i> Preview invoice
                                     </a>
 
                                     <a href="{{ route('sales.delivery-note-preview', $row->id) }}"
-                                       title="Delivery Note"
-                                       class="inline-grid h-8 w-8 place-items-center rounded-lg border border-slate-200 text-sky-600 hover:bg-sky-50">
-                                        <i class="fas fa-truck"></i>
+                                       class="text-sky-600">
+                                        <i class="fas fa-truck"></i> Delivery note
                                     </a>
 
                                     <form method="POST"
                                           action="{{ route('sales.destroy', $row->id) }}"
-                                          class="inline"
                                           data-confirm="Delete this sale?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
-                                                title="Delete sale"
-                                                class="inline-grid h-8 w-8 place-items-center rounded-lg border border-red-100 text-red-600 hover:bg-red-50">
-                                            <i class="fas fa-trash"></i>
+                                                class="text-red-600">
+                                            <i class="fas fa-trash"></i> Delete
                                         </button>
                                     </form>
-                                </div>
+                                </x-row-actions>
                             </td>
                         </tr>
                     @endforeach

@@ -84,7 +84,9 @@
 <tbody class="divide-y divide-slate-100">
 @forelse($items as $row)
 <tr><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->operation_code }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->http_status_code }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->is_success ? 'Yes' : 'No' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->requested_at }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->createdBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-700'>{{ $row->updatedBy?->name ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->created_at?->format('d M Y H:i') ?? '-' }}</td><td class='px-4 py-2 text-sm text-slate-500'>{{ $row->updated_at?->format('d M Y H:i') ?? '-' }}</td><td class="px-4 py-2 text-right text-sm">
-<a href="{{ route('efris_api_logs.show', $row->id) }}" class="text-slate-500 hover:text-slate-700"><i class="fa-solid fa-eye"></i></a>
+<x-row-actions>
+<a href="{{ route('efris_api_logs.show', $row->id) }}" class="text-slate-500 hover:text-slate-700"><i class="fa-solid fa-eye"></i> View</a>
+</x-row-actions>
 </td></tr>
 @empty
 <tr><td colspan="9" class="px-4 py-6 text-center text-sm text-slate-400">No records yet.</td></tr>

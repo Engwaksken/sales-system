@@ -25,7 +25,9 @@
     <td class='px-4 py-2 text-sm text-slate-700'>{{ number_format($row->gross_amount, 2) }}</td>
     <td class='px-4 py-2 text-sm text-slate-700'>{{ $row->status }}</td>
     <td class="px-4 py-2 text-right text-sm">
-        <a href="{{ route('efris_invoices.show', $row->id) }}" class="text-slate-500 hover:text-slate-700">View</a>
+        <x-row-actions>
+            <a href="{{ route('efris_invoices.show', $row->id) }}" class="text-slate-500 hover:text-slate-700"><i class="fa-solid fa-eye"></i> View</a>
+        </x-row-actions>
     </td>
 </tr>
 @empty

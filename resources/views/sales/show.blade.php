@@ -40,14 +40,16 @@
           <h2 class="font-medium text-slate-800">Payments, Invoice &amp; Receipts</h2>
           <p class="text-xs text-slate-400 mt-1">Outstanding: UGX {{ number_format((float)$sale->balance_amount, 0) }}</p>
         </div>
-        <div class="flex items-center gap-2">
-        <a href="{{ route('sales.invoice-preview',$sale->id) }}" class="text-sm border border-emerald-200 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-md hover:bg-emerald-100 font-semibold"><i class="fas fa-eye"></i> Preview Invoice</a>
-        <a href="{{ route('sales.delivery-note-preview',$sale->id) }}" class="text-sm border border-sky-200 bg-sky-50 text-sky-700 px-3 py-1.5 rounded-md hover:bg-sky-100 font-semibold"><i class="fas fa-truck"></i> Delivery Note</a>
+        <div>
+        <x-row-actions>
+        <a href="{{ route('sales.invoice-preview',$sale->id) }}" class="text-emerald-700"><i class="fas fa-eye"></i> Preview Invoice</a>
+        <a href="{{ route('sales.delivery-note-preview',$sale->id) }}" class="text-sky-700"><i class="fas fa-truck"></i> Delivery Note</a>
         @if((float)$sale->balance_amount > 0)
-        <button type="button" onclick="openModal('record-payment-modal')" class="text-sm bg-indigo-600 text-white px-3 py-1.5 rounded-md hover:bg-indigo-700">
+        <button type="button" onclick="openModal('record-payment-modal')" class="text-indigo-600">
             <i class="fa-solid fa-money-bill-wave"></i> Pay
         </button>
         @endif
+        </x-row-actions>
         </div>
     </div>
     @forelse ($sale->payments as $p)
